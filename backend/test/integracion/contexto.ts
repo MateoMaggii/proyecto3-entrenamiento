@@ -59,9 +59,8 @@ export async function armarPlanValido(app: INestApplication, alumnoId: number, f
     microPausa: { minutos: 1, segundos: 30 },
     macroPausa: { minutos: 3, segundos: 0 },
     rutinas: [1, 2, 3].map(() => ({ items: items.map((i) => ({ ...i })) })),
-    calentamiento: '10 minutos de bicicleta',
-    estiramiento: 'Estirar 5 minutos',
-    cardio: '15 minutos de cinta',
+    incluyeCardio: true,
+    incluyeEstiramiento: true,
   };
 }
 

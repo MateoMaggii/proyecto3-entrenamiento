@@ -23,6 +23,7 @@ export interface DatosSesion {
   calentamientoCompletado: boolean;
   tieneCardio: boolean;
   cardioCompletado: boolean;
+  tieneEstiramiento: boolean;
   estiramientoCompletado: boolean;
   ultimaSesionMap: UltimaSesionMap;
   registrosIniciales: Record<number, RegistroEjercicio>;
@@ -101,7 +102,8 @@ async function cargarDatosSesion(
       calentamientoCompletado: sesionBackend.bloqueCalentamientoCompletado,
       tieneCardio: sesionBackend.bloqueCardioCompletado !== null,
       cardioCompletado: sesionBackend.bloqueCardioCompletado === true,
-      estiramientoCompletado: sesionBackend.bloqueEstiramientoCompletado,
+      tieneEstiramiento: sesionBackend.bloqueEstiramientoCompletado !== null,
+      estiramientoCompletado: sesionBackend.bloqueEstiramientoCompletado === true,
       ultimaSesionMap,
       registrosIniciales,
     },

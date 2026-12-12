@@ -19,22 +19,23 @@ export interface SesionEntrenamientoProps {
   fechaFin: Date | null;
   bloqueCalentamientoCompletado: boolean;
   bloqueCardioCompletado: boolean | null; // null si la rutina no tiene cardio
-  bloqueEstiramientoCompletado: boolean;
+  bloqueEstiramientoCompletado: boolean | null; // null si el plan no tiene estiramiento
   ejercicios: EjercicioSesion[];
 }
 
 export class SesionEntrenamiento extends AggregateRoot<number | null> {
   private constructor(private readonly props: SesionEntrenamientoProps) { super(props.id); }
 
-  static iniciar(params: Omit<SesionEntrenamientoProps, 'id' | 'estado' | 'fechaFin' | 'bloqueCalentamientoCompletado' | 'bloqueCardioCompletado' | 'bloqueEstiramientoCompletado'> & { tieneCardio: boolean }): SesionEntrenamiento {
+  static iniciar(params: Omit<SesionEntrenamientoProps, 'id' | 'estado' | 'fechaFin' | 'bloqueCalentamientoCompletado' | 'bloqueCardioCompletado' | 'bloqueEstiramientoCompletado'> & { tieneCardio: boolean; tieneEstiramiento: boolean }): SesionEntrenamiento {
+    const { tieneCardio, tieneEstiramiento, ...datos } = params;
     return new SesionEntrenamiento({
-      ...params,
+      ...datos,
       id: null,
       estado: EstadoSesion.EN_CURSO,
       fechaFin: null,
       bloqueCalentamientoCompletado: false,
-      bloqueCardioCompletado: params.tieneCardio ? false : null, // Si no hay cardio, es null
-      bloqueEstiramientoCompletado: false,
+      bloqueCardioCompletado: tieneCardio ? false : null, // Si no hay cardio, es null
+      bloqueEstiramientoCompletado: tieneEstiramiento ? false : null, // Si no hay estiramiento, es null
     });
   }
 
@@ -63,6 +64,9 @@ export class SesionEntrenamiento extends AggregateRoot<number | null> {
 
   marcarEstiramiento(completado: boolean): void {
     this.asegurarEnCurso();
+    if (this.props.bloqueEstiramientoCompletado === null) {
+      throw new ValidacionDeNegocioException('Esta rutina no incluye bloque de estiramiento.');
+    }
     this.props.bloqueEstiramientoCompletado = completado;
   }
 
@@ -115,5 +119,5 @@ export class SesionEntrenamiento extends AggregateRoot<number | null> {
   getSemana(): number { return this.props.semana; }
   isBloqueCalentamientoCompletado(): boolean { return this.props.bloqueCalentamientoCompletado; }
   isBloqueCardioCompletado(): boolean | null { return this.props.bloqueCardioCompletado; }
-  isBloqueEstiramientoCompletado(): boolean { return this.props.bloqueEstiramientoCompletado; }
+  isBloqueEstiramientoCompletado(): boolean | null { return this.props.bloqueEstiramientoCompletado; }
 }

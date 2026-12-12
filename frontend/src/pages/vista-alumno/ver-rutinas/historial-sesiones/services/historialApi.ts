@@ -59,8 +59,8 @@ interface SesionHistorialBackend {
   totalEjerciciosCompletados?: number;
   bloques?: {
     calentamiento?: BloqueHistorialBackend;
-    cardio?: BloqueHistorialBackend;
-    estiramiento?: BloqueHistorialBackend;
+    cardio?: BloqueHistorialBackend | null;
+    estiramiento?: BloqueHistorialBackend | null;
   };
   ejercicios?: EjercicioHistorialBackend[];
 }

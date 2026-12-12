@@ -31,8 +31,8 @@ export const rutinaDesdePlan = (
     calentamiento: plan.calentamiento,
     core,
     fuerza,
-    cardio: plan.cardio,
-    estiramiento: { descripcion: plan.estiramiento },
+    cardio: plan.cardio ?? "",
+    estiramiento: { descripcion: plan.estiramiento ?? "" },
     progresionSemanal: plan.progresionSemanal,
     pausas: {
       microPausa: formatearPausa(plan.microPausa),

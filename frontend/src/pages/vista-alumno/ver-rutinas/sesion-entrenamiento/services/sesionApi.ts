@@ -24,7 +24,7 @@ export interface SesionBackendResponse {
   fechaFin: string | null;
   bloqueCalentamientoCompletado: boolean;
   bloqueCardioCompletado: boolean | null;
-  bloqueEstiramientoCompletado: boolean;
+  bloqueEstiramientoCompletado: boolean | null;
   ejercicios: Array<{
     id: number;
     ejercicioId: number;
@@ -128,7 +128,7 @@ export async function obtenerPesoPrevio(
 export interface BloquesAvance {
   calentamiento: boolean;
   cardio?: boolean;
-  estiramiento: boolean;
+  estiramiento?: boolean;
 }
 
 /**
@@ -190,8 +190,8 @@ export interface PlanActivoBackendResponse {
     rir: number;
   }>;
   calentamiento: string;
-  cardio: string;
-  estiramiento: string;
+  cardio: string | null;
+  estiramiento: string | null;
   rutinas: Array<{
     id: number;
     numero: number;

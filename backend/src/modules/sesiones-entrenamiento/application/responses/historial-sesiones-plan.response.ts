@@ -6,7 +6,7 @@ export interface BloqueHistorialItem {
 export interface BloquesHistorialResponse {
   calentamiento: BloqueHistorialItem;
   cardio: BloqueHistorialItem | null;
-  estiramiento: BloqueHistorialItem;
+  estiramiento: BloqueHistorialItem | null;
 }
 
 export interface SerieHistorialResponse {

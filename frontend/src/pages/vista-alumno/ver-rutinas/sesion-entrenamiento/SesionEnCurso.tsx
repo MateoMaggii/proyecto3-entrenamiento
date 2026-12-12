@@ -48,11 +48,11 @@ export default function SesionEnCurso({
   const bloques = useMemo(
     () => ({
       calentamiento: calentamientoCompletado,
-      estiramiento: estiramientoCompletado,
-      // Cardio solo se manda si la rutina lo tiene: si no, el back lo rechaza
+      // Cardio y estiramiento solo se mandan si la rutina los tiene: si no, el back los rechaza
       ...(datos.tieneCardio ? { cardio: cardioCompletado } : {}),
+      ...(datos.tieneEstiramiento ? { estiramiento: estiramientoCompletado } : {}),
     }),
-    [calentamientoCompletado, cardioCompletado, estiramientoCompletado, datos.tieneCardio]
+    [calentamientoCompletado, cardioCompletado, estiramientoCompletado, datos.tieneCardio, datos.tieneEstiramiento]
   );
   const [sesionFinalizada, setSesionFinalizada] = useState(false);
   const [finalizando, setFinalizando] = useState(false);
@@ -146,6 +146,7 @@ export default function SesionEnCurso({
   };
 
   const mostrarCardio = datos.tieneCardio && rutina.cardio.trim() !== "";
+  const mostrarEstiramiento = datos.tieneEstiramiento && rutina.estiramiento.descripcion.trim() !== "";
   return (
     <main className="detalle-rutina">
       <div className="detalle-rutina__container">
@@ -180,9 +181,10 @@ export default function SesionEnCurso({
                 coreTotal={ejerciciosCore.length}
                 fuerzaCompletados={fuerzaCompletados}
                 fuerzaTotal={ejerciciosFuerza.length}
-                                cardioCompletado={cardioCompletado}
+                cardioCompletado={cardioCompletado}
                 estiramientoCompletado={estiramientoCompletado}
                 mostrarCardio={mostrarCardio}
+                mostrarEstiramiento={mostrarEstiramiento}
               />
             }
             slides={[
@@ -210,7 +212,11 @@ export default function SesionEnCurso({
               },
               {
                 id: "fuerza",
-                textoSiguiente: mostrarCardio ? "Ir a Cardio" : "Ir a Estiramiento",
+                textoSiguiente: mostrarCardio
+                  ? "Ir a Cardio"
+                  : mostrarEstiramiento
+                    ? "Ir a Estiramiento"
+                    : undefined,
                 contenido: (
                   <SeccionEjerciciosSesion
                     titulo="Fuerza"
@@ -222,7 +228,7 @@ export default function SesionEnCurso({
               ...(mostrarCardio
                 ? [{
                     id: "cardio" as const,
-                    textoSiguiente: "Ir a Estiramiento",
+                    textoSiguiente: mostrarEstiramiento ? "Ir a Estiramiento" : undefined,
                     contenido: (
                       <SeccionCardioSesion
                         cardio={rutina.cardio}
@@ -232,16 +238,18 @@ export default function SesionEnCurso({
                     ),
                   }]
                 : []),
-              {
-                id: "estiramiento",
-                contenido: (
-                  <SeccionEstiramientoSesion
-                    descripcion={rutina.estiramiento.descripcion}
-                    completado={estiramientoCompletado}
-                    onToggleCompletado={handleToggleEstiramiento}
-                  />
-                ),
-              },
+              ...(mostrarEstiramiento
+                ? [{
+                    id: "estiramiento" as const,
+                    contenido: (
+                      <SeccionEstiramientoSesion
+                        descripcion={rutina.estiramiento.descripcion}
+                        completado={estiramientoCompletado}
+                        onToggleCompletado={handleToggleEstiramiento}
+                      />
+                    ),
+                  }]
+                : []),
             ]}
           />
 
@@ -252,6 +260,10 @@ export default function SesionEnCurso({
 
           <AccionesSesion
             pendientes={pendientes}
+            opcionales={[
+              ...(mostrarCardio ? ["Cardio"] : []),
+              ...(mostrarEstiramiento ? ["Estiramiento"] : []),
+            ]}
             finalizando={finalizando}
             estadoGuardado={estadoGuardado}
             onFinalizar={() => setConfirmandoFinalizar(true)}

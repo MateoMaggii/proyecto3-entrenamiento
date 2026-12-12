@@ -27,6 +27,8 @@ export interface PlanParaSesion {
   semanaActual: number;
   rutinas: RutinaParaSesion[];
   progresion: ProgresionSemanal[]; // 👈 AGREGAMOS LA TABLITA PARA QUE SESIONES LA CONOZCA
+  cardio: string | null;
+  estiramiento: string | null;
 }
 
 export interface PlanConsultaPort {
