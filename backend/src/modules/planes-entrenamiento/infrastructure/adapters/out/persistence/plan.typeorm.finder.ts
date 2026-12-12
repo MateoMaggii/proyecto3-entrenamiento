@@ -45,15 +45,6 @@ export class PlanTypeOrmFinder implements PlanEntrenamientoFinder {
     return count > 0;
   }
 
-  async listarTodos(filtros?: {estado?:string}): Promise<PlanResponse[]> {
-    const where: any = {};
-    if (filtros?.estado) {
-      where.estado = filtros.estado;
-    }
-    const orms = await this.ormRepo.find({ where });
-    return orms.map(o => this.mapearResponse(o));
-  }
-
   private async obtenerNombresEjercicios(planes: PlanEntrenamientoOrmEntity[]): Promise<Map<number, string>> {
     const ejercicioIds = planes
       .flatMap(p => p.rutinas || [])
@@ -110,7 +101,7 @@ export class PlanTypeOrmFinder implements PlanEntrenamientoFinder {
     );
   }
 
-    async listarTodos(): Promise<PlanResponse[]> {
+  async listarTodos(): Promise<PlanResponse[]> {
     // Buscamos todos los planes sin filtros
     const orms = await this.ormRepo.find({
       relations: { rutinas: { items: true } } 
