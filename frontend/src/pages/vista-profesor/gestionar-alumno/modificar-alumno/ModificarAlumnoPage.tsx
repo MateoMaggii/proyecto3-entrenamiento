@@ -13,10 +13,10 @@ import { FormularioModificarAlumno } from './components/FormularioModificarAlumn
 import { PanelConfirmacionGuardado } from './components/PanelConfirmacionGuardado';
 import '../components-comunes/gestionar-alumno.css';
 
-export const ModificarAlumnoPage: React.FC = () => {
+export const ModificarAlumnoPage: React.FC<{ alumnoIdInicial?: string }> = ({ alumnoIdInicial = '' }) => {
   const { alumnos, cargando, error, recargar, actualizarAlumno } = useAlumnos();
   const { regla, manejar, limpiar } = useReglaDeNegocio();
-  const [alumnoSeleccionadoId, setAlumnoSeleccionadoId] = useState<string>('');
+  const [alumnoSeleccionadoId, setAlumnoSeleccionadoId] = useState<string>(alumnoIdInicial);
   const [resetKey, setResetKey] = useState(0);
   const [guardando, setGuardando] = useState(false);
   const [errorEnvio, setErrorEnvio] = useState<string | null>(null);

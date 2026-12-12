@@ -31,6 +31,7 @@ export default function VistaProfesor() {
   const [editingExercise, setEditingExercise] = useState<Exercise | null>(null)
   const [prefillNombre, setPrefillNombre] = useState<string>('')
   const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const [alumnoAEditarId, setAlumnoAEditarId] = useState<string>('')
 
   const {
     exercises,
@@ -161,7 +162,10 @@ export default function VistaProfesor() {
             <button
               type="button"
               className={`nav-tab-btn ${activeTab === 'modificar-alumno' ? 'active' : ''}`}
-              onClick={() => setActiveTab('modificar-alumno')}
+              onClick={() => {
+                setAlumnoAEditarId('')
+                setActiveTab('modificar-alumno')
+              }}
             >
               <UserEditIcon size={18} /> Modificar Alumno
             </button>
@@ -186,6 +190,11 @@ export default function VistaProfesor() {
           onNavigateToRegister={() => handleNavigateToRegister()}
           onNavigateToConsulta={() => setActiveTab('consulta')}
           onNavigateToCrearPlan={() => setActiveTab('crear-plan')}
+          onNavigateToModificar={(id) => {
+            setAlumnoAEditarId(id)
+            setActiveTab('modificar-alumno')
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }}
         />
       )}
 
@@ -244,7 +253,7 @@ export default function VistaProfesor() {
 
       {/* 5. ALUMNOS */}
       {activeTab === 'crear-alumno' && <CrearAlumnoPage />}
-      {activeTab === 'modificar-alumno' && <ModificarAlumnoPage />}
+      {activeTab === 'modificar-alumno' && <ModificarAlumnoPage alumnoIdInicial={alumnoAEditarId} />}
       {activeTab === 'consultar-alumnos' && <ConsultarAlumnos />}
 
       {/* TOAST (Siempre visible) */}

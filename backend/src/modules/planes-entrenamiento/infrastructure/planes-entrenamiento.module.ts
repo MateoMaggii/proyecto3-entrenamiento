@@ -44,6 +44,7 @@ import { ObtenerAlumnosConPlanUseCase } from '../application/use-cases/obtener-a
 import { ObtenerPlanesInactivosUseCase } from '../application/use-cases/obtener-planes-inactivos/obtener-planes-inactivos.use-case';
 import { obtenerPlanesActivosUseCase } from '../application/use-cases/obtener-planes-activos/obtener-planes-activos.use-case';
 import { ListarTodosPlanesUseCase } from '../application/use-cases/listar-todos-planes/listar-todos-planes.use-case';
+import { ObtenerPlanPorIdUseCase } from '../application/use-cases/obtener-plan-por-id/obtener-plan-por-id.use-case';
 
 @Module({
   imports: [
@@ -79,6 +80,7 @@ import { ListarTodosPlanesUseCase } from '../application/use-cases/listar-todos-
     ObtenerAlumnosConPlanUseCase,
     ObtenerPlanesInactivosUseCase,
     obtenerPlanesActivosUseCase,
+    ObtenerPlanPorIdUseCase,
     ListarTodosPlanesUseCase
   ],
   exports: [

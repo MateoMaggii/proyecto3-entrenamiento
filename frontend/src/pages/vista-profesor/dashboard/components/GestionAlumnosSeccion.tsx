@@ -9,6 +9,7 @@ import type { FiltroEstado } from '../../hooks/useDashboardAlumnos'
 import BuscadorAlumnosDashboard from './BuscadorAlumnosDashboard'
 import FiltrosEstadoAlumnos from './FiltrosEstadoAlumnos'
 import { SparklesIcon } from './iconos'
+import { Pagination } from '../../../../components/Pagination/Pagination' // ajustá la ruta
 
 interface Props {
   alumnos: AlumnoData[]
@@ -21,11 +22,15 @@ interface Props {
   onCambiarFiltro: (filtro: FiltroEstado) => void
   onReintentar: () => void
   onEditar: (id: string) => void
+  pagina: number
+  totalPaginas: number
+  onCambiarPagina: (pagina: number) => void
 }
 
 const GestionAlumnosSeccion: React.FC<Props> = ({
   alumnos, conteos, busqueda, filtro, cargando, error,
   onBuscar, onCambiarFiltro, onReintentar, onEditar,
+  pagina, totalPaginas, onCambiarPagina
 }) => {
   return (
     <section className="dash-seccion">
@@ -50,6 +55,9 @@ const GestionAlumnosSeccion: React.FC<Props> = ({
       {!cargando && !error && alumnos.length === 0 && <SinResultados />}
       {!cargando && !error && alumnos.length > 0 && (
         <ListaAlumnos alumnos={alumnos} onEditar={onEditar} />
+      )}
+      {!cargando && !error && (
+        <Pagination pagina={pagina} totalPaginas={totalPaginas} onCambiarPagina={onCambiarPagina} />
       )}
     </section>
   )
