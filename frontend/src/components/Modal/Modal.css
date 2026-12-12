@@ -1,0 +1,20 @@
+/* components/Modal/Modal.css */
+.modal__fondo {
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+}
+.modal__ventana {
+  background: var(--color-gris-oscuro);
+  border: 1px solid var(--color-gris-verdoso);
+  border-radius: 12px;
+  width: min(500px, 92vw);
+  max-height: 90vh; overflow-y: auto;
+}
+.modal__cabecera { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--color-gris-verdoso); }
+.modal__cabecera h2 { margin: 0; font-size: 1.25rem; }
+.modal__cerrar { background: none; border: none; color: var(--color-gris-verdoso); cursor: pointer; }
+.modal__cerrar:hover { color: var(--color-blanco); }
+.modal__cuerpo { padding: 20px; }
+.modal__pie { display: flex; justify-content: flex-end; gap: 12px; padding: 16px 20px; border-top: 1px solid var(--color-gris-verdoso); }

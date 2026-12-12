@@ -1,0 +1,21 @@
+:root {
+  --color-fondo: #121212;
+  --color-gris-oscuro: #1e1e1e;
+  --color-verde-neon: #00ff00;
+  --color-blanco: #ffffff;
+  --color-gris-verdoso: #6e8b7e;
+  --color-rojo-bordo: #8b0000;
+
+  /* A definir con Maggi */
+  --color-boton-primario: var(--color-verde-neon);
+  --color-boton-secundario: var(--color-gris-verdoso);
+
+  /* A definir: configurar Colvetica en React */
+  --fuente-base: var(--font-display);
+}
+
+body {
+  background: var(--color-fondo);
+  color: var(--color-blanco);
+  font-family: var(--fuente-base);
+}

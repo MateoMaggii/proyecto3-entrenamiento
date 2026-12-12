@@ -1,0 +1,17 @@
+/* components/Input/Input.css
+   Lo comparten Input, Textarea y Select */
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.campo__label { font-weight: 600; color: var(--color-blanco); }
+.campo__input {
+  padding: 10px 12px;
+  background: var(--color-gris-oscuro);
+  color: var(--color-blanco);
+  border: 1px solid var(--color-gris-verdoso);
+  border-radius: 8px;
+  font-family: var(--fuente-base);
+}
+.campo__input:focus { outline: 2px solid var(--color-verde-neon); border-color: transparent; }
+.campo__input:disabled { opacity: 0.5; cursor: not-allowed; }
+.campo__input::placeholder { color: var(--color-gris-verdoso); }
+.campo__input--error { border-color: var(--color-rojo-bordo); }
+.campo__error { color: var(--color-rojo-bordo); font-size: 0.85rem; }

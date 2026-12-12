@@ -1,0 +1,387 @@
+/* Estilos encapsulados del módulo gestionar-alumno.
+   Usa exclusivamente variables definidas en src/styles/variables.css */
+
+.gestionar-alumno-pagina {
+  max-width: 720px;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  font-family: var(--fuente-base);
+}
+
+.gestionar-alumno-estado {
+  max-width: 720px;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+  width: 100%;
+}
+
+.gestionar-alumno-selector-card {
+  background-color: var(--color-gris-oscuro);
+  border: 1px solid color-mix(in srgb, var(--color-gris-verdoso) 30%, transparent);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+}
+
+/* Encabezado estandarizado de pantalla/formulario */
+.gestionar-alumno-encabezado {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-gris-verdoso) 25%, transparent);
+  flex-wrap: wrap;
+}
+
+.gestionar-alumno-encabezado__principal {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+.gestionar-alumno-encabezado__icono {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--color-verde-neon) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-verde-neon) 40%, transparent);
+  color: var(--color-verde-neon);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.gestionar-alumno-encabezado__titulo {
+  font-family: var(--fuente-base);
+  font-size: 1.85rem;
+  color: var(--color-blanco);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.gestionar-alumno-encabezado__subtitulo {
+  color: var(--color-gris-verdoso);
+  font-size: 0.92rem;
+  margin-top: 0.3rem;
+}
+
+/* Secciones del formulario */
+.gestionar-alumno-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.gestionar-alumno-seccion-titulo {
+  font-family: var(--fuente-base);
+  font-size: 1rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--color-verde-neon);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-gris-verdoso) 25%, transparent);
+  padding-bottom: 0.4rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.gestionar-alumno-seccion-ayuda {
+  font-size: 0.85rem;
+  color: var(--color-gris-verdoso);
+  margin-top: -0.35rem;
+}
+
+.gestionar-alumno-fila {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 560px) {
+  .gestionar-alumno-fila {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Campo de contraseña compuesto sobre Input genérico */
+.campo-contrasenia {
+  position: relative;
+}
+
+.campo-contrasenia__input {
+  padding-right: 44px;
+}
+
+.campo-contrasenia__toggle {
+  position: absolute;
+  right: 10px;
+  top: 31px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--color-gris-verdoso);
+  cursor: pointer;
+  padding: 0 4px;
+  transition: color 0.15s ease;
+}
+
+.campo-contrasenia__toggle:hover:not(:disabled) {
+  color: var(--color-verde-neon);
+}
+
+.campo-contrasenia__toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Selector de objetivos */
+.selector-objetivos__grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 0.6rem;
+}
+
+@media (max-width: 480px) {
+  .selector-objetivos__grilla {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.selector-objetivos__chip {
+  background-color: var(--color-fondo);
+  border: 1px solid color-mix(in srgb, var(--color-gris-verdoso) 30%, transparent);
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  color: var(--color-blanco);
+  font-family: var(--fuente-base);
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  user-select: none;
+}
+
+.selector-objetivos__chip:hover:not(:disabled) {
+  border-color: var(--color-gris-verdoso);
+  background-color: var(--color-gris-oscuro);
+}
+
+.selector-objetivos__chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.selector-objetivos__chip--activo {
+  border-color: var(--color-verde-neon);
+  background-color: color-mix(in srgb, var(--color-verde-neon) 12%, transparent);
+  font-weight: 600;
+}
+
+.selector-objetivos__check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-gris-verdoso);
+  background-color: transparent;
+  color: var(--color-fondo);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.selector-objetivos__chip--activo .selector-objetivos__check {
+  background-color: var(--color-verde-neon);
+  border-color: var(--color-verde-neon);
+}
+
+.selector-objetivos__pie {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* Error de formulario y acciones */
+.formulario-alumno__error-envio {
+  margin-bottom: 1.25rem;
+}
+
+.formulario-alumno__acciones {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-gris-verdoso) 25%, transparent);
+  flex-wrap: wrap;
+}
+
+/* Badge identificador de alumno */
+.badge-id-alumno {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background-color: var(--color-fondo);
+  border: 1px solid color-mix(in srgb, var(--color-gris-verdoso) 25%, transparent);
+  border-radius: 10px;
+  padding: 0.7rem 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.badge-id-alumno__etiqueta {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--color-gris-verdoso);
+  font-weight: 600;
+}
+
+.badge-id-alumno__fecha {
+  font-size: 0.82rem;
+  color: var(--color-gris-verdoso);
+  margin-left: auto;
+}
+
+/* Lista y tarjeta de alumnos recientes */
+.lista-alumnos-recientes {
+  background-color: var(--color-gris-oscuro);
+  border: 1px solid color-mix(in srgb, var(--color-gris-verdoso) 25%, transparent);
+  border-radius: 16px;
+  padding: 1.5rem;
+}
+
+.lista-alumnos-recientes__cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+.lista-alumnos-recientes__titulo {
+  font-family: var(--fuente-base);
+  font-size: 1.3rem;
+  color: var(--color-blanco);
+  margin: 0;
+}
+
+.lista-alumnos-recientes__items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.tarjeta-alumno-resumen {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--color-fondo);
+  border: 1px solid color-mix(in srgb, var(--color-gris-verdoso) 25%, transparent);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.tarjeta-alumno-resumen__nombre {
+  font-weight: 600;
+  font-size: 0.98rem;
+  color: var(--color-blanco);
+}
+
+.tarjeta-alumno-resumen__detalle {
+  font-size: 0.84rem;
+  color: var(--color-gris-verdoso);
+}
+
+.tarjeta-alumno-resumen__objetivos {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+/* Panel de confirmación post-guardado */
+.panel-confirmacion-guardado {
+  background-color: var(--color-gris-oscuro);
+  border: 1px solid color-mix(in srgb, var(--color-verde-neon) 35%, transparent);
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.panel-confirmacion-guardado__icono {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background-color: color-mix(in srgb, var(--color-verde-neon) 15%, transparent);
+  border: 1px solid var(--color-verde-neon);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-verde-neon);
+}
+
+.panel-confirmacion-guardado__titulo {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--color-verde-neon);
+}
+
+.panel-confirmacion-guardado__detalle {
+  font-size: 0.84rem;
+  color: var(--color-gris-verdoso);
+  margin-top: 0.15rem;
+}
+
+/* Toast reutilizable */
+.toast-alumno {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background-color: var(--color-gris-oscuro);
+  border: 1px solid var(--color-verde-neon);
+  border-radius: 12px;
+  padding: 0.85rem 1.15rem;
+  color: var(--color-blanco);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--color-fondo) 80%, transparent);
+}
+
+.toast-alumno__icono {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--color-verde-neon);
+  color: var(--color-fondo);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.toast-alumno__texto {
+  font-size: 0.92rem;
+  font-weight: 600;
+}

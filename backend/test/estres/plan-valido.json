@@ -1,0 +1,156 @@
+{
+  "alumnoId": 2,
+  "nombre": "prueba estres",
+  "fechaInicio": "2026-12-11",
+  "microPausa": {
+    "minutos": 1,
+    "segundos": 30
+  },
+  "macroPausa": {
+    "minutos": 3,
+    "segundos": 0
+  },
+  "rutinas": [
+    {
+      "items": [
+        {
+          "ejercicioId": 1,
+          "tipo": "FUERZA",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        },
+        {
+          "ejercicioId": 2,
+          "tipo": "FUERZA",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        },
+        {
+          "ejercicioId": 3,
+          "tipo": "FUERZA",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        },
+        {
+          "ejercicioId": 4,
+          "tipo": "FUERZA",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        },
+        {
+          "ejercicioId": 5,
+          "tipo": "FUERZA",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        },
+        {
+          "ejercicioId": 23,
+          "tipo": "CORE",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        },
+        {
+          "ejercicioId": 24,
+          "tipo": "CORE",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "ejercicioId": 1,
+          "tipo": "FUERZA",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        },
+        {
+          "ejercicioId": 2,
+          "tipo": "FUERZA",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        },
+        {
+          "ejercicioId": 3,
+          "tipo": "FUERZA",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        },
+        {
+          "ejercicioId": 4,
+          "tipo": "FUERZA",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        },
+        {
+          "ejercicioId": 6,
+          "tipo": "FUERZA",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        },
+        {
+          "ejercicioId": 23,
+          "tipo": "CORE",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        },
+        {
+          "ejercicioId": 26,
+          "tipo": "CORE",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        }
+      ]
+    },
+    {
+      "items": [
+        {
+          "ejercicioId": 1,
+          "tipo": "FUERZA",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        },
+        {
+          "ejercicioId": 2,
+          "tipo": "FUERZA",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        },
+        {
+          "ejercicioId": 3,
+          "tipo": "FUERZA",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        },
+        {
+          "ejercicioId": 4,
+          "tipo": "FUERZA",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        },
+        {
+          "ejercicioId": 6,
+          "tipo": "FUERZA",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        },
+        {
+          "ejercicioId": 23,
+          "tipo": "CORE",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        },
+        {
+          "ejercicioId": 25,
+          "tipo": "CORE",
+          "pesoInicialRecomendado": null,
+          "observacion": null
+        }
+      ]
+    }
+  ],
+  "calentamiento": "MOV. TÓRAX CUADRUP. 2X10\nROTAC. INT. EXT. CAD. 2X10\nDORSIFLEX TOB. 3X10\nPUENTE FRONTAL BAJO 15’’",
+  "estiramiento": "Elongación de los grupos musculares durante 10'' cada uno desde abajo hacia arriba.",
+  "cardio": "10' caminata"
+}

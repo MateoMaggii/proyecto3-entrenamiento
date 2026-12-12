@@ -1,0 +1,161 @@
+.alumno-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.25rem;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.alumno-card:hover {
+  border-color: var(--neon-green);
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), 0 0 15px var(--neon-green-subtle);
+}
+
+/* Header */
+.alumno-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.alumno-card__nombre {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-family: var(--font-body);
+  color: var(--text-primary);
+}
+
+.alumno-card__dni {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Badge de plan */
+.badge-plan {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: bold;
+  letter-spacing: 0.04em;
+}
+
+.badge-plan--activo {
+  background-color: var(--neon-green-subtle);
+  color: var(--neon-green);
+  border: 1px solid var(--neon-green);
+  box-shadow: 0 0 8px var(--neon-green-subtle);
+}
+
+.badge-plan--sin-plan {
+  background-color: var(--wine-red-light);
+  color: #ff6b6b;
+  border: 1px solid var(--wine-red-border);
+}
+
+/* Detalles */
+.alumno-card__detalles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+}
+
+.alumno-detalle {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.alumno-detalle__icono {
+  display: flex;
+  margin-top: 2px;
+  color: var(--text-muted);
+}
+
+.alumno-detalle__icono--destacado {
+  color: var(--neon-green);
+}
+
+.alumno-detalle__etiqueta {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.alumno-detalle__valor {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* Vencimiento */
+.alumno-vencimiento {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
+  padding: 0.45rem 0.75rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+
+.alumno-vencimiento__icono {
+  display: flex;
+  color: var(--neon-green);
+}
+
+.alumno-vencimiento__etiqueta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.alumno-vencimiento__fecha {
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: var(--text-primary);
+}
+
+/* Acciones */
+.alumno-card__acciones {
+  display: flex;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.alumno-card__btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.8rem;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-muted);
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.alumno-card__btn svg {
+  color: var(--text-muted);
+}
+
+.alumno-card__btn:hover {
+  background-color: var(--bg-surface-elevated);
+  border-color: var(--border-focus);
+}

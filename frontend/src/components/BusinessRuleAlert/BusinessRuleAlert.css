@@ -1,0 +1,98 @@
+.alerta {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid;
+  border-left-width: 4px;
+  border-radius: 8px;
+  color: var(--color-blanco);
+}
+.alerta--aviso { background: rgba(139, 0, 0, 0.25); border-color: var(--color-rojo-bordo); }
+.alerta--informacion { background: var(--color-gris-oscuro); border-color: var(--color-gris-verdoso); }
+
+.alerta__icono { display: flex; flex-shrink: 0; margin-top: 1px; }
+.alerta--aviso .alerta__icono { color: var(--color-blanco); }
+.alerta--informacion .alerta__icono { color: var(--color-gris-verdoso); }
+
+.alerta__cuerpo { flex: 1; min-width: 0; }
+.alerta__titulo { display: block; }
+.alerta__titulo + .alerta__texto { margin-top: 4px; }
+.alerta__accion { margin-top: 10px; }
+
+.alerta__cerrar {
+  display: flex; padding: 2px;
+  background: none; border: none; border-radius: 4px;
+  color: inherit; cursor: pointer;
+}
+.alerta__cerrar:hover { color: var(--color-verde-neon); }
+.alerta__cerrar:focus-visible { outline: 2px solid var(--color-verde-neon); outline-offset: 2px; }
+
+/* =====================================================
+   Modo modal (backdrop + alerta flotante)
+   ===================================================== */
+
+.alerta-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+
+  /* Velo oscuro sobre el contenido, con blur para que el fondo “respire” */
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+
+  animation: alerta-backdrop-in 0.15s ease-out;
+}
+
+.alerta--modal {
+  max-width: 520px;
+  width: 100%;
+  padding: 16px 20px;
+  animation: alerta-modal-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Sombra base: profundidad + borde interior sutil */
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+}
+
+/* Aviso: glow rojo bordo para reforzar la gravedad de la regla */
+.alerta--aviso.alerta--modal {
+  box-shadow:
+    0 0 0 1px rgba(139, 0, 0, 0.6),
+    0 0 30px rgba(139, 0, 0, 0.35),
+    0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* Información: glow gris verdoso, más sutil */
+.alerta--informacion.alerta--modal {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 20px 60px rgba(0, 0, 0, 0.55);
+}
+
+/* En pantallas chicas, el modal respira hasta los bordes */
+@media (max-width: 480px) {
+  .alerta-backdrop { padding: 1rem; }
+  .alerta--modal   { padding: 14px 16px; }
+}
+
+/* Animaciones */
+@keyframes alerta-backdrop-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes alerta-modal-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)    scale(1);    }
+}
+
+/* Accesibilidad: sin movimiento si el usuario lo pidió */
+@media (prefers-reduced-motion: reduce) {
+  .alerta-backdrop,
+  .alerta--modal { animation: none; }
+}

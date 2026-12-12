@@ -1,0 +1,36 @@
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  font-family: var(--fuente-base);
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+}
+.boton:hover:not(:disabled) { opacity: 0.85; }
+.boton:active:not(:disabled) { transform: scale(0.98); }
+.boton:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.boton--primario,
+.boton--confirmar {
+  background: var(--color-boton-primario);
+  color: var(--color-fondo);
+}
+.boton--secundario {
+  background: transparent;
+  border-color: var(--color-boton-secundario);
+  color: var(--color-boton-secundario);
+}
+.boton--cancelar {
+  background: transparent;
+  border-color: var(--color-gris-verdoso);
+  color: var(--color-blanco);
+}
+.boton--eliminar {
+  background: var(--color-rojo-bordo);
+  color: var(--color-blanco);
+}

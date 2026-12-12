@@ -1,0 +1,507 @@
+ARCHIVOS DEL DOMINIO - MÓDULO PLANES DE ENTRENAMIENTO
+======================================================
+
+--------------------------------------------------------------------------------
+pausa.vo.ts
+--------------------------------------------------------------------------------
+import { PausaInvalidaException } from '../exceptions/pausa-invalida.exception';
+
+export interface PausaProps {
+  minutos: number;
+  segundos: number;
+}
+
+export class Pausa {
+  private readonly minutos: number;
+  private readonly segundos: number;
+
+  private constructor(props: PausaProps) {
+    this.minutos = props.minutos;
+    this.segundos = props.segundos;
+  }
+
+  static crear(props: PausaProps): Pausa {
+    if (!Number.isInteger(props.minutos) || props.minutos < 0) {
+      throw new PausaInvalidaException(
+        'Los minutos de la pausa deben ser un entero mayor o igual a 0.',
+      );
+    }
+    if (
+      !Number.isInteger(props.segundos) ||
+      props.segundos < 0 ||
+      props.segundos > 59
+    ) {
+      throw new PausaInvalidaException(
+        'Los segundos de la pausa deben ser un entero entre 0 y 59.',
+      );
+    }
+    return new Pausa(props);
+  }
+
+  getMinutos(): number {
+    return this.minutos;
+  }
+
+  getSegundos(): number {
+    return this.segundos;
+  }
+
+  equals(otra: Pausa): boolean {
+    return (
+      this.minutos === otra.minutos && this.segundos === otra.segundos
+    );
+  }
+}
+
+--------------------------------------------------------------------------------
+periodo-plan.vo.ts
+--------------------------------------------------------------------------------
+import { PeriodoPlanInvalidoException } from '../exceptions/periodo-plan-invalido.exceptions';
+import {
+  DIAS_POR_SEMANA,
+  DURACION_PLAN_EN_DIAS,
+  DURACION_PLAN_EN_SEMANAS,
+} from '../constants/reglas-plan.constants';
+
+export class PeriodoPlan {
+  private static readonly MS_POR_DIA = 24 * 60 * 60 * 1000;
+
+  private constructor(
+    private readonly inicio: Date,
+    private readonly fin: Date,
+  ) {}
+
+  static crear(inicio: Date, fin: Date): PeriodoPlan {
+    if (!(inicio instanceof Date) || isNaN(inicio.getTime())) {
+      throw new PeriodoPlanInvalidoException('La fecha de inicio no es válida.');
+    }
+    if (!(fin instanceof Date) || isNaN(fin.getTime())) {
+      throw new PeriodoPlanInvalidoException('La fecha de fin no es válida.');
+    }
+    if (fin.getTime() <= inicio.getTime()) {
+      throw new PeriodoPlanInvalidoException(
+        'La fecha de fin debe ser posterior a la fecha de inicio.',
+      );
+    }
+
+    const dias = PeriodoPlan.diferenciaEnDias(inicio, fin);
+    if (dias !== DURACION_PLAN_EN_DIAS) {
+      throw new PeriodoPlanInvalidoException(
+        `El plan debe durar exactamente ${DURACION_PLAN_EN_SEMANAS} semanas (${DURACION_PLAN_EN_DIAS} días).`,
+      );
+    }
+    return new PeriodoPlan(inicio, fin);
+  }
+
+  /**
+   * Crea un período a partir del inicio, calculando el fin
+   * como inicio + 28 días.
+   */
+  static desdeInicio(inicio: Date): PeriodoPlan {
+    if (!(inicio instanceof Date) || isNaN(inicio.getTime())) {
+      throw new PeriodoPlanInvalidoException('La fecha de inicio no es válida.');
+    }
+    const fin = new Date(
+      inicio.getTime() + DURACION_PLAN_EN_DIAS * PeriodoPlan.MS_POR_DIA,
+    );
+    return new PeriodoPlan(inicio, fin);
+  }
+
+  getInicio(): Date {
+    return this.inicio;
+  }
+
+  getFin(): Date {
+    return this.fin;
+  }
+
+  /**
+   * Devuelve la semana actual (1..4). Si la fecha es anterior al inicio,
+   * devuelve 1; si es posterior al fin, devuelve 4.
+   */
+  semanaActual(fechaActual: Date): number {
+    const dias = PeriodoPlan.diferenciaEnDias(this.inicio, fechaActual);
+    if (dias < 0) return 1;
+    const semana = Math.floor(dias / DIAS_POR_SEMANA) + 1;
+    return Math.min(semana, DURACION_PLAN_EN_SEMANAS);
+  }
+
+  estaVencido(fechaActual: Date): boolean {
+    return fechaActual.getTime() > this.fin.getTime();
+  }
+
+  private static diferenciaEnDias(a: Date, b: Date): number {
+    const ms = b.getTime() - a.getTime();
+    return Math.round(ms / PeriodoPlan.MS_POR_DIA);
+  }
+}
+
+--------------------------------------------------------------------------------
+progresion-semanal.vo.ts
+--------------------------------------------------------------------------------
+import { ValidacionDeNegocioException } from 'src/shared/domain/exceptions/validacion-de-negocio.exception';
+import { SeriesRepeticiones } from './series-repeticiones.vo';
+
+export interface EntradaProgresion {
+  semana: number;
+  seriesRepeticiones: SeriesRepeticiones;
+  rir: number;
+}
+
+/**
+ * Tabla fija de progresión semanal para fuerza y core:
+ *  S1: 3x12 RIR 3
+ *  S2: 3x10 RIR 3
+ *  S3: 4x8  RIR 3
+ *  S4: 3x9  RIR 2
+ */
+export class ProgresionSemanal {
+  private static readonly TABLA: ReadonlyArray<EntradaProgresion> = [
+    { semana: 1, seriesRepeticiones: SeriesRepeticiones.crear(3, 12), rir: 3 },
+    { semana: 2, seriesRepeticiones: SeriesRepeticiones.crear(3, 10), rir: 3 },
+    { semana: 3, seriesRepeticiones: SeriesRepeticiones.crear(4, 8), rir: 3 },
+    { semana: 4, seriesRepeticiones: SeriesRepeticiones.crear(3, 9), rir: 2 },
+  ];
+
+  private constructor() {}
+
+  static obtener(): ReadonlyArray<EntradaProgresion> {
+    return ProgresionSemanal.TABLA;
+  }
+
+  static paraSemana(semana: number): EntradaProgresion {
+    const entrada = ProgresionSemanal.TABLA.find((e) => e.semana === semana);
+    if (!entrada) {
+      throw new ValidacionDeNegocioException(
+        `La semana ${semana} no existe en la progresión semanal.`,
+      );
+    }
+    return entrada;
+  }
+}
+
+--------------------------------------------------------------------------------
+numero-plan.vo.ts
+--------------------------------------------------------------------------------
+import { ValidacionDeNegocioException } from "src/shared/domain/exceptions/validacion-de-negocio.exception";
+
+
+export class NumeroPlan {
+  private readonly valor: number;
+
+  private constructor(valor: number) {
+    this.valor = valor;
+  }
+
+  static crear(valor: number): NumeroPlan {
+    if (!Number.isInteger(valor) || valor < 1) {
+      throw new ValidacionDeNegocioException(
+        'El número de plan debe ser un entero mayor o igual a 1.',
+      );
+    }
+    return new NumeroPlan(valor);
+  }
+
+  getValor(): number {
+    return this.valor;
+  }
+}
+
+--------------------------------------------------------------------------------
+numero-rutina.vo.ts
+--------------------------------------------------------------------------------
+import { ValidacionDeNegocioException } from 'src/shared/domain/exceptions/validacion-de-negocio.exception';
+import { NUMEROS_RUTINA_VALIDOS } from '../constants/reglas-plan.constants';
+
+export class NumeroRutina {
+  private readonly valor: number;
+
+  private constructor(valor: number) {
+    this.valor = valor;
+  }
+
+  static crear(valor: number): NumeroRutina {
+    if (!(NUMEROS_RUTINA_VALIDOS as readonly number[]).includes(valor)) {
+      throw new ValidacionDeNegocioException (
+        `El número de rutina debe ser uno de: ${NUMEROS_RUTINA_VALIDOS.join(', ')}.`,
+      );
+    }
+    return new NumeroRutina(valor);
+  }
+
+  getValor(): number {
+    return this.valor;
+  }
+}
+
+--------------------------------------------------------------------------------
+series-repeticiones.vo.ts
+--------------------------------------------------------------------------------
+import { ValidacionDeNegocioException } from "src/shared/domain/exceptions/validacion-de-negocio.exception";
+
+export class SeriesRepeticiones {
+  private readonly series: number;
+  private readonly repeticiones: number;
+
+  private constructor(series: number, repeticiones: number) {
+    this.series = series;
+    this.repeticiones = repeticiones;
+  }
+
+  static crear(series: number, repeticiones: number): SeriesRepeticiones {
+    if (!Number.isInteger(series) || series < 1) {
+      throw new ValidacionDeNegocioException('La cantidad de series debe ser mayor a 0.');
+    }
+    if (!Number.isInteger(repeticiones) || repeticiones < 1) {
+      throw new ValidacionDeNegocioException(
+        'La cantidad de repeticiones debe ser mayor a 0.',
+      );
+    }
+    return new SeriesRepeticiones(series, repeticiones);
+  }
+
+  getSeries(): number {
+    return this.series;
+  }
+
+  getRepeticiones(): number {
+    return this.repeticiones;
+  }
+}
+
+--------------------------------------------------------------------------------
+composicion-rutina.policy.ts
+--------------------------------------------------------------------------------
+import { TipoEjercicio } from '../../../../shared/domain/enums/tipo-ejercicio.enum';
+import { ValidacionDeNegocioException } from '../../../../shared/domain/exceptions/validacion-de-negocio.exception';
+import {
+  MAXIMO_EJERCICIOS_CARDIO_POR_RUTINA,
+  MINIMO_EJERCICIOS_CORE_POR_RUTINA,
+  MINIMO_EJERCICIOS_FUERZA_POR_RUTINA,
+} from '../constants/reglas-plan.constants';
+
+export interface ItemParaValidarComposicion {
+  tipo: TipoEjercicio;
+}
+
+export class ComposicionRutinaPolicy {
+  static validar(items: ReadonlyArray<ItemParaValidarComposicion>): void {
+    const core = items.filter((i) => i.tipo === TipoEjercicio.CORE).length;
+    const fuerza = items.filter((i) => i.tipo === TipoEjercicio.FUERZA).length;
+    const cardio = items.filter((i) => i.tipo === TipoEjercicio.CARDIO).length;
+
+    if (core < MINIMO_EJERCICIOS_CORE_POR_RUTINA) {
+      throw new ValidacionDeNegocioException(
+        `La rutina debe tener al menos ${MINIMO_EJERCICIOS_CORE_POR_RUTINA} ejercicios de core (tiene ${core}).`,
+      );
+    }
+    if (fuerza < MINIMO_EJERCICIOS_FUERZA_POR_RUTINA) {
+      throw new ValidacionDeNegocioException(
+        `La rutina debe tener al menos ${MINIMO_EJERCICIOS_FUERZA_POR_RUTINA} ejercicios de fuerza (tiene ${fuerza}).`,
+      );
+    }
+    if (cardio > MAXIMO_EJERCICIOS_CARDIO_POR_RUTINA) {
+      throw new ValidacionDeNegocioException(
+        `La rutina admite como máximo ${MAXIMO_EJERCICIOS_CARDIO_POR_RUTINA} ejercicio de cardio (tiene ${cardio}).`,
+      );
+    }
+  }
+}
+
+--------------------------------------------------------------------------------
+plan-con-rutinas-invalidas.exception.ts
+--------------------------------------------------------------------------------
+import { DomainException } from '../../../../shared/domain/domain.exception';
+
+export class PlanConRutinasInvalidasException extends DomainException {
+  constructor(mensaje: string) {
+    super(mensaje);
+    this.name = 'PlanConRutinasInvalidasException';
+  }
+}
+
+--------------------------------------------------------------------------------
+plan-no-encontrado.exception.ts
+--------------------------------------------------------------------------------
+[ARCHIVO NO ENCONTRADO EN EL PROYECTO]
+
+--------------------------------------------------------------------------------
+plan-entrenamiento.factory.ts
+--------------------------------------------------------------------------------
+import { PlanEntrenamiento } from '../entities/plan-entrenamiento.entity';
+import { Rutina } from '../entities/rutina.entity';
+import { ItemRutina } from '../entities/item-rutina.entity';
+import { NumeroPlan } from '../value-objects/numero-plan.vo';
+import { NumeroRutina } from '../value-objects/numero-rutina.vo';
+import { PeriodoPlan } from '../value-objects/periodo-plan.vo';
+import { Pausa } from '../value-objects/pausa.vo';
+import { SeriesRepeticiones } from '../value-objects/series-repeticiones.vo';
+import { GeneradorId } from '../../../../shared/application/ports/generador-id.port';
+import { TipoEjercicio } from '../../../../shared/domain/enums/tipo-ejercicio.enum';
+
+export interface CrearItemRutinaInput {
+  ejercicioId: string;
+  tipo: TipoEjercicio;
+  pesoInicialRecomendado?: number | null;
+  observacion?: string | null;
+  seriesRepeticiones?: SeriesRepeticiones | null;
+}
+
+export interface CrearRutinaInput {
+  items: CrearItemRutinaInput[];
+}
+
+export interface CrearPlanEntrenamientoInput {
+  alumnoId: string;
+  objetivoId: string;
+  nombre: string;
+  fechaInicio: Date;
+  numeroPlan: number;
+  microPausa: Pausa;
+  macroPausa: Pausa;
+  rutinas: CrearRutinaInput[];
+  calentamientoIds: string[];
+  estiramientoIds: string[];
+  cardioIds: string[];
+}
+
+/**
+ * Factory de PlanEntrenamiento.
+ *
+ * - Vive en domain/ porque construye agregados (no tiene @Injectable,
+ *   no conoce Nest, no conoce TypeORM).
+ * - Recibe el GeneradorIdPort ya resuelto por el use case: el dominio
+ *   no genera ids propios, se los pasan.
+ * - Solo sirve para CREAR. Reconstituir desde BD es responsabilidad
+ *   del mapper de persistencia.
+ */
+export class PlanEntrenamientoFactory {
+  constructor(private readonly generadorId: GeneradorId) {}
+
+  crear(input: CrearPlanEntrenamientoInput): PlanEntrenamiento {
+    const planId = this.generadorId.generar();
+
+    const rutinas = input.rutinas.map((rutinaInput, idx) =>
+      this.crearRutina(rutinaInput, idx + 1),
+    );
+
+    const periodo = PeriodoPlan.desdeInicio(input.fechaInicio);
+    const numero = NumeroPlan.crear(input.numeroPlan);
+
+    return PlanEntrenamiento.crear({
+      id: planId,
+      alumnoId: input.alumnoId,
+      objetivoId: input.objetivoId,
+      nombre: input.nombre,
+      numero,
+      periodo,
+      microPausa: input.microPausa,
+      macroPausa: input.macroPausa,
+      rutinas,
+      calentamientoIds: input.calentamientoIds,
+      estiramientoIds: input.estiramientoIds,
+      cardioIds: input.cardioIds,
+    });
+  }
+
+  private crearRutina(input: CrearRutinaInput, numero: number): Rutina {
+    const rutinaId = this.generadorId.generar();
+
+    const items = input.items.map((itemInput, idx) => {
+      const itemId = this.generadorId.generar();
+      return ItemRutina.crear({
+        id: itemId,
+        ejercicioId: itemInput.ejercicioId,
+        tipo: itemInput.tipo,
+        pesoInicialRecomendado: itemInput.pesoInicialRecomendado ?? null,
+        observacion: itemInput.observacion ?? null,
+        seriesRepeticiones: itemInput.seriesRepeticiones ?? null,
+        orden: idx + 1,
+      });
+    });
+
+    return Rutina.crear({
+      id: rutinaId,
+      numero: NumeroRutina.crear(numero),
+      items,
+    });
+  }
+}
+
+--------------------------------------------------------------------------------
+plan-entrenamiento.repository.ts
+--------------------------------------------------------------------------------
+import { PlanEntrenamiento } from '../entities/plan-entrenamiento.entity';
+
+export interface PlanEntrenamientoRepository {
+  save(plan: PlanEntrenamiento): Promise<void>;
+  findById(id: string): Promise<PlanEntrenamiento | null>;
+  findActivoByAlumno(alumnoId: string): Promise<PlanEntrenamiento | null>;
+  findUltimoByAlumno(alumnoId: string): Promise<PlanEntrenamiento | null>;
+  findHistorialByAlumno(alumnoId: string): Promise<PlanEntrenamiento[]>;
+  verificarSiEjercicioEstaEnPlanActivo(ejercicioId: number): Promise<boolean>;
+}
+
+export const PLAN_ENTRENAMIENTO_REPOSITORY = Symbol(
+  'PLAN_ENTRENAMIENTO_REPOSITORY',
+);
+
+--------------------------------------------------------------------------------
+planes-entrenamiento.module.ts
+--------------------------------------------------------------------------------
+import { Module } from '@nestjs/common';
+
+// Use Cases
+import { CrearPlanEntrenamientoUseCase } from '../application/use-cases/crear-plan-entrenamiento/crear-plan-entrenamiento.use-case';
+
+// Validators
+import { AlumnoSinPlanActivoValidator } from '../application/validators/alumno-sin-plan-activo.validator';
+
+// Domain (Factories, Repositorios)
+import { PlanEntrenamientoFactory } from '../domain/factories/plan-entrenamiento.factory';
+import { PLAN_ENTRENAMIENTO_REPOSITORY } from '../domain/repositories/plan-entrenamiento.repository';
+
+// Puertos de Shared y otros módulos
+import { ALUMNO_CONSULTA_PORT } from '../application/ports/alumno-consulta.ports';
+import { GENERADOR_ID } from '../../../shared/application/ports/generador-id.port';
+import { RELOJ_PORT } from '../../../shared/application/ports/reloj.port';
+
+// Adaptadores (se crearán en la Tanda 3)
+import { PlanEntrenamientoTypeOrmRepository } from './adapters/out/persistence/plan-entrenamiento.typeorm.repository';
+//import { AlumnoConsultaAdapter } from './adapters/out/modules/alumno-consulta.adapter';
+import { UuidGeneradorIdAdapter } from '../../../shared/infrastructure/adapters/uuid-generador-id.adapter';
+import { RelojSystemAdapter } from '../../../shared/infrastructure/adapters/reloj.system';
+
+// Controllers
+import { PlanesEntrenamientoController } from './adapters/in/http/planes-entrenamiento.controller';
+import { VerificarEjercicioEnRutinaActivaUseCase } from '../application/use-cases/verificar-ejercicio-en-rutina-activa/verificar-ejercicio-en-rutina-activa.use-case';
+
+@Module({
+  controllers: [PlanesEntrenamientoController],
+  providers: [
+    // 1. Repositorio
+    { provide: PLAN_ENTRENAMIENTO_REPOSITORY, useClass: PlanEntrenamientoTypeOrmRepository },
+    
+    // 2. Puertos externos
+    //{ provide: ALUMNO_CONSULTA_PORT, useClass: AlumnoConsultaAdapter },
+    { provide: GENERADOR_ID, useClass: UuidGeneradorIdAdapter },
+    { provide: RELOJ_PORT, useClass: RelojSystemAdapter },
+
+    // 3. Factory (usando useFactory porque es dominio puro y no lleva @Injectable)
+    {
+      provide: PlanEntrenamientoFactory,
+      useFactory: (generadorId: any) => new PlanEntrenamientoFactory(generadorId),
+      inject: [GENERADOR_ID],
+    },
+
+    // 4. Validators y Use Cases
+    AlumnoSinPlanActivoValidator,
+    CrearPlanEntrenamientoUseCase,
+    VerificarEjercicioEnRutinaActivaUseCase,
+  ],
+  exports: [
+    PLAN_ENTRENAMIENTO_REPOSITORY,
+    VerificarEjercicioEnRutinaActivaUseCase,
+  ],
+})
+export class PlanesEntrenamientoModule {}

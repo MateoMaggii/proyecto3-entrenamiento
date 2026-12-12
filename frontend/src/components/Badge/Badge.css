@@ -1,0 +1,6 @@
+.badge { display: inline-block; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+.badge--normal { padding: 3px 12px; font-size: 0.85rem; }
+.badge--chico { padding: 2px 8px; font-size: 0.75rem; }
+.badge--neutral { background: var(--color-gris-verdoso); color: var(--color-fondo); }
+.badge--exito { background: var(--color-verde-neon); color: var(--color-fondo); }
+.badge--error { background: var(--color-rojo-bordo); color: var(--color-blanco); }

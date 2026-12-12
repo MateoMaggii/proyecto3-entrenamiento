@@ -1,0 +1,148 @@
+.formulario-login {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 2rem;
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  border-radius: 16px;
+}
+
+.formulario-login__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.formulario-login__icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  color: var(--color-verde-neon);
+  background: rgba(128, 128, 128, 0.1);
+}
+
+.formulario-login__titulo {
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.formulario-login__subtitulo {
+  max-width: 340px;
+  margin: 0;
+  line-height: 1.6;
+  opacity: 0.75;
+}
+
+.formulario-login__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.formulario-login__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.formulario-login__campo label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.formulario-login__input-contenedor {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0 0.85rem;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 8px;
+  transition: border-color 0.2s ease;
+}
+
+.formulario-login__input-contenedor:focus-within {
+  border-color: var(--color-verde-neon);
+}
+
+.formulario-login__input-icono {
+  display: flex;
+  align-items: center;
+  opacity: 0.65;
+}
+
+.formulario-login__input-contenedor input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.85rem 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.formulario-login__input-contenedor input::placeholder {
+  opacity: 0.5;
+}
+
+.formulario-login__mostrar-contrasena {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.formulario-login__mostrar-contrasena:hover {
+  opacity: 1;
+}
+
+.formulario-login__mostrar-contrasena:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.formulario-login__error {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-rojo);
+}
+
+.formulario-login__acciones {
+  margin-top: 0.5rem;
+}
+
+.formulario-login__acciones .boton {
+  width: 100%;
+}
+
+.formulario-login .spinner__contenedor {
+  justify-content: center;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 480px) {
+  .formulario-login {
+    padding: 1.5rem 1rem;
+  }
+
+  .formulario-login__titulo {
+    font-size: 1.5rem;
+  }
+}
+
+.formulario-login__acciones .boton {
+  width: 100%;
+}

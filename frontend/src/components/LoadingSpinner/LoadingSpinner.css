@@ -1,0 +1,4 @@
+/* components/LoadingSpinner/LoadingSpinner.css */
+.spinner__contenedor { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.spinner { animation: spinner-girar 0.9s linear infinite; }
+@keyframes spinner-girar { to { transform: rotate(360deg); } }

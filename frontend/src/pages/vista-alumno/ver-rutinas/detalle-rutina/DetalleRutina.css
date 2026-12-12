@@ -1,0 +1,196 @@
+/* ===== Layout de la pantalla ===== */
+.detalle-rutina {
+  min-height: 100vh;
+  background: var(--bg-primary, #0b0b0b);
+  color: var(--text-primary, #fff);
+  font-family: var(--font-body, sans-serif);
+  padding: 24px 16px 48px;
+}
+
+.detalle-rutina__container {
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ===== Card de cada sección ===== */
+.detalle-rutina__seccion-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.detalle-rutina__seccion-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.detalle-rutina__seccion-header svg {
+  color: var(--neon-green, #39ff14);
+  flex-shrink: 0;
+}
+
+.detalle-rutina__seccion-titulo {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-primary, #fff);
+}
+
+/* Título verde grande (Calentamiento, Core, Fuerza, Cardio, Estiramiento) */
+.detalle-rutina__seccion-titulo--categoria {
+  margin-bottom: 14px;
+  font-family: var(--font-display, inherit);
+  font-size: 1.1rem;
+  color: var(--neon-green, #39ff14);
+}
+
+.detalle-rutina__seccion-descripcion {
+  margin: 0 0 14px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-muted, #a0a0a0);
+}
+
+/* ===== Pausas ===== */
+.detalle-rutina__pausas-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.detalle-rutina__pausa-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.detalle-rutina__pausa-label {
+  font-size: 0.7rem;
+  color: var(--text-muted, #a0a0a0);
+}
+
+.detalle-rutina__pausa-valor {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--neon-green, #39ff14);
+}
+
+/* ===== Progresión semanal ===== */
+.detalle-rutina__progresiones-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.detalle-rutina__progresion-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  text-align: center;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.detalle-rutina__progresion-semana {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  color: var(--text-muted, #a0a0a0);
+}
+
+.detalle-rutina__progresion-series {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary, #fff);
+}
+
+.detalle-rutina__progresion-rir {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--neon-green, #39ff14);
+}
+
+/* ===== Textos (calentamiento, cardio, estiramiento) ===== */
+.detalle-rutina__bloque-texto {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  white-space: pre-line; /* respeta los saltos de línea del calentamiento */
+  color: var(--text-primary, #fff);
+}
+
+.detalle-rutina__estiramiento-texto {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-muted, #a0a0a0);
+}
+
+/* ===== Ejercicios ===== */
+.detalle-rutina__ejercicios-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.detalle-rutina__ejercicio-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.detalle-rutina__ejercicio-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.detalle-rutina__ejercicio-nombre {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.detalle-rutina__ejercicio-observacion {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-muted, #a0a0a0);
+}
+
+/* ===== Acciones ===== */
+.detalle-rutina__acciones {
+  margin-top: 24px;
+}
+
+.detalle-rutina__boton-iniciar {
+  width: 100%;
+  padding: 14px 20px;
+  font-size: 1rem;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 480px) {
+  .detalle-rutina__progresiones-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
