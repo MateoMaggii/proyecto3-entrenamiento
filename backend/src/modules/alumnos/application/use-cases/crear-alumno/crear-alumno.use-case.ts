@@ -20,8 +20,9 @@ export class CrearAlumnoUseCase {
   async execute(command: CrearAlumnoCommand): Promise<AlumnoResponse> {
     const correoVo = Email.crear(command.correo);
 
-    // 1. Validar regla de negocio (correo único)
+    // 1. Validar reglas de negocio (correo y DNI únicos)
     await this.validator.validarCorreoUnico(correoVo.getValor());
+    await this.validator.validarDniUnico(command.dni.trim());
 
     // 2. Crear agregado (id: null)
     const alumno = Alumno.crear({

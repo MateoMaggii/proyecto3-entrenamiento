@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RegistroEjercicio } from "../types/sesion.types";
 import type { EstadoGuardado } from "../components/AccionesSesion";
-import { registrarAvanceSesion } from "../services/sesionApi";
+import { registrarAvanceSesion, type BloquesAvance } from "../services/sesionApi";
 import { esSerieCompleta, normalizarPeso } from "../utils/validacionSerie";
 
 const DEMORA_AUTOGUARDADO_MS = 800;
@@ -20,26 +20,28 @@ export const construirRegistrosAvance = (registros: Record<number, RegistroEjerc
 
 export const useAutoguardado = (
   sesionId: number | null,
-  alumnoId: number,
   registros: Record<number, RegistroEjercicio>,
+  bloques: BloquesAvance,
   sesionFinalizada: boolean
 ) => {
   const [estadoGuardado, setEstadoGuardado] = useState<EstadoGuardado>("inactivo");
-  const ultimoEnviado = useRef<string>(JSON.stringify(construirRegistrosAvance(registros)));
+  const ultimoEnviado = useRef<string>(
+    JSON.stringify({ registros: construirRegistrosAvance(registros), bloques })
+  );
   const temporizadorGuardado = useRef<number | null>(null);
   const colaGuardado = useRef<Promise<void>>(Promise.resolve());
 
   const guardarAvance = useCallback(
-    (datos: Record<number, RegistroEjercicio>): Promise<void> => {
+    (datos: Record<number, RegistroEjercicio>, bloquesActuales: BloquesAvance): Promise<void> => {
       if (!sesionId) return Promise.resolve();
       const registrosAvance = construirRegistrosAvance(datos);
-      const serializado = JSON.stringify(registrosAvance);
+      const serializado = JSON.stringify({ registros: registrosAvance, bloques: bloquesActuales });
       if (serializado === ultimoEnviado.current) return colaGuardado.current;
 
       ultimoEnviado.current = serializado;
       setEstadoGuardado("guardando");
       colaGuardado.current = colaGuardado.current
-        .then(() => registrarAvanceSesion(sesionId, alumnoId, registrosAvance))
+        .then(() => registrarAvanceSesion(sesionId, registrosAvance, bloquesActuales))
         .then(() => setEstadoGuardado("guardado"))
         .catch(() => {
           ultimoEnviado.current = "";
@@ -47,7 +49,7 @@ export const useAutoguardado = (
         });
       return colaGuardado.current;
     },
-    [sesionId, alumnoId]
+    [sesionId]
   );
 
   const cancelarAutoguardado = useCallback(() => {
@@ -61,10 +63,10 @@ export const useAutoguardado = (
   useEffect(() => {
     if (!sesionId || sesionFinalizada) return;
     temporizadorGuardado.current = window.setTimeout(() => {
-      void guardarAvance(registros);
+      void guardarAvance(registros, bloques);
     }, DEMORA_AUTOGUARDADO_MS);
     return cancelarAutoguardado;
-  }, [registros, sesionId, sesionFinalizada, guardarAvance, cancelarAutoguardado]);
+  }, [registros, bloques, sesionId, sesionFinalizada, guardarAvance, cancelarAutoguardado]);
 
   // Espera a que termine el guardado que esté en curso
   const esperarGuardado = useCallback(() => colaGuardado.current, []);

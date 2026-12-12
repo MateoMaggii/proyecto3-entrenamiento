@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { RutinaDetalle } from "../../types/rutinas.types";
 import type { RegistroEjercicio, RegistroSerie } from "../types/sesion.types";
-import { obtenerDetalleRutina } from "../../detalle-rutina/services/detalleRutinaApi";
+import { rutinaDesdePlan } from "../utils/rutinaDesdePlan";
 import {
   iniciarSesion,
   obtenerSesionEnCurso,
   obtenerPesoPrevio,
+  obtenerPlanActivo,
   type SesionBackendResponse,
 } from "../services/sesionApi";
 import { esSerieCompleta } from "../utils/validacionSerie";
@@ -18,9 +19,11 @@ export type UltimaSesionMap = Record<number, { peso: string; repeticiones: strin
 export interface DatosSesion {
   rutina: RutinaDetalle;
   sesionId: number;
+  semana: number;
   calentamientoCompletado: boolean;
   tieneCardio: boolean;
   cardioCompletado: boolean;
+  tieneEstiramiento: boolean;
   estiramientoCompletado: boolean;
   ultimaSesionMap: UltimaSesionMap;
   registrosIniciales: Record<number, RegistroEjercicio>;
@@ -35,9 +38,6 @@ async function cargarDatosSesion(
   alumnoId: number,
   obtenerSesion: () => Promise<SesionBackendResponse>
 ): Promise<RespuestaCarga> {
-  const rutina = await obtenerDetalleRutina(idRutina);
-  if (!rutina) return { tipo: "error", mensaje: null, rutinaEnCurso: null };
-
   // 1. Recuperar la sesión en curso o iniciar una nueva (HU 1A)
   const sesionBackend = await obtenerSesion();
   if (String(sesionBackend.rutinaId) !== idRutina) {
@@ -48,9 +48,15 @@ async function cargarDatosSesion(
     };
   }
 
+  // 2. Traer el plan y quedarse con la rutina que se está entrenando
+  const plan = await obtenerPlanActivo(alumnoId);
+  const rutinaPlan = plan.rutinas.find((r) => r.id === sesionBackend.rutinaId);
+  if (!rutinaPlan) return { tipo: "error", mensaje: null, rutinaEnCurso: null };
+  const rutina = rutinaDesdePlan(plan, rutinaPlan);
+
   const ejerciciosRegistrables = [...rutina.core, ...rutina.fuerza];
 
-  // 2. Consultar pesos previos: si no hay registro no se muestra nada (CP-1A-04)
+  // 3. Consultar pesos previos: si no hay registro no se muestra nada (CP-1A-04)
   const ultimaSesionMap: UltimaSesionMap = {};
   await Promise.all(
     ejerciciosRegistrables.map(async (ej) => {
@@ -64,7 +70,7 @@ async function cargarDatosSesion(
     })
   );
 
-  // 3. Restaurar lo guardado, con una fila por cada serie planificada (CP-1A-01, CP-1A-05)
+  // 4. Restaurar lo guardado, con una fila por cada serie planificada (CP-1A-01, CP-1A-05)
   const registrosIniciales: Record<number, RegistroEjercicio> = {};
   ejerciciosRegistrables.forEach((ej) => {
     const ejGuardado = sesionBackend.ejercicios.find(
@@ -76,7 +82,7 @@ async function cargarDatosSesion(
       const guardada = ejGuardado?.series.find((serie) => serie.numeroSerie === numeroSerie);
       return {
         numeroSerie,
-        peso: guardada ? String(guardada.peso) : "",
+        peso: guardada ? String(Number(guardada.peso)) : "",
         repeticiones: guardada ? String(guardada.repeticiones) : "",
       };
     });
@@ -92,10 +98,12 @@ async function cargarDatosSesion(
     datos: {
       rutina,
       sesionId: sesionBackend.id,
+      semana: sesionBackend.semana,
       calentamientoCompletado: sesionBackend.bloqueCalentamientoCompletado,
       tieneCardio: sesionBackend.bloqueCardioCompletado !== null,
       cardioCompletado: sesionBackend.bloqueCardioCompletado === true,
-      estiramientoCompletado: sesionBackend.bloqueEstiramientoCompletado,
+      tieneEstiramiento: sesionBackend.bloqueEstiramientoCompletado !== null,
+      estiramientoCompletado: sesionBackend.bloqueEstiramientoCompletado === true,
       ultimaSesionMap,
       registrosIniciales,
     },

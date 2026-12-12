@@ -19,14 +19,11 @@ export class ComposicionRutinaPolicy {
         `La rutina debe tener al menos ${MINIMO_EJERCICIOS_CORE_POR_RUTINA} ejercicios de core.`
       );
     }
+    
     if (fuerza < MINIMO_EJERCICIOS_FUERZA_POR_RUTINA) {
-      throw new ValidacionDeNegocioException(`La rutina debe tener al menos ${MINIMO_EJERCICIOS_FUERZA_POR_RUTINA} ejercicios de fuerza.`);
-    }
-    //if (cardio > MAXIMO_EJERCICIOS_CARDIO_POR_RUTINA) {
-    //  throw new ValidacionDeNegocioException(`La rutina admite como máximo ${MAXIMO_EJERCICIOS_CARDIO_POR_RUTINA} ejercicio de cardio.`);
-    //}
       throw new ValidacionDeNegocioException(
         `La rutina debe tener al menos ${MINIMO_EJERCICIOS_FUERZA_POR_RUTINA} ejercicios de fuerza.`
       );
     }
+  }
 }

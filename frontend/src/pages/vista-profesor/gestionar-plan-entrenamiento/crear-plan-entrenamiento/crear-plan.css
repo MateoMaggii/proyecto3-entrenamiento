@@ -5,7 +5,8 @@
   height: 100vh;
   padding: 20px;
   background-color: #121212;
-  color: #FFFFFF;
+  color: #ffffff;
+  box-sizing: border-box;
 }
 
 /* Encabezado */
@@ -13,7 +14,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  background-color: #1E1E1E;
+  background-color: #1e1e1e;
   padding: 16px 20px;
   border-radius: 12px;
   border: 1px solid rgba(110, 136, 126, 0.3);
@@ -22,7 +23,7 @@
 
 .plan-header-icon {
   background-color: rgba(0, 255, 0, 0.1);
-  color: #00FF00;
+  color: #00ff00;
   padding: 12px;
   border-radius: 10px;
   display: flex;
@@ -40,7 +41,7 @@
 .plan-header p {
   margin: 4px 0 0 0;
   font-size: 13px;
-  color: #6E887E;
+  color: #6e887e;
 }
 
 /* Cuerpo: Izquierda (Librería) y Derecha (3 Rutinas en columnas) */
@@ -48,19 +49,22 @@
   display: flex;
   gap: 20px;
   flex: 1;
+  min-height: 0;
   overflow: hidden;
 }
 
 /* Panel Izquierdo: Librería */
 .libreria-panel {
   width: 320px;
-  background-color: #1E1E1E;
+  flex-shrink: 0;
+  background-color: #1e1e1e;
   border: 1px solid rgba(110, 136, 126, 0.3);
   border-radius: 12px;
   padding: 16px;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
+  min-height: 0;
+  box-sizing: border-box;
 }
 
 .libreria-panel h2 {
@@ -71,9 +75,10 @@
 
 .input-buscar {
   width: 100%;
+  box-sizing: border-box;
   background-color: #121212;
   border: 1px solid rgba(110, 136, 126, 0.3);
-  color: #FFFFFF;
+  color: #ffffff;
   padding: 8px 12px;
   border-radius: 8px;
   font-size: 13px;
@@ -82,7 +87,7 @@
 
 .input-buscar:focus {
   outline: none;
-  border-color: #00FF00;
+  border-color: #00ff00;
 }
 
 /* Iconos de tipos de ejercicio en la librería */
@@ -92,7 +97,7 @@
   border-bottom: 1px solid rgba(110, 136, 126, 0.2);
   padding-bottom: 8px;
   margin-bottom: 12px;
-  color: #6E887E;
+  color: #6e887e;
 }
 
 .tipos-iconos-bar button {
@@ -104,7 +109,7 @@
 }
 
 .tipos-iconos-bar button:hover {
-  color: #00FF00;
+  color: #00ff00;
 }
 
 .ejercicio-card-drag {
@@ -112,15 +117,15 @@
   border: 1px solid rgba(110, 136, 126, 0.3);
   padding: 10px 12px;
   border-radius: 8px;
-  margin-bottom: 10px;
   cursor: grab;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .ejercicio-card-drag:hover {
-  border-color: #00FF00;
+  border-color: #00ff00;
 }
 
 .ejercicio-card-drag p {
@@ -131,30 +136,45 @@
 
 .ejercicio-card-drag span {
   font-size: 10px;
-  color: #6E887E;
+  color: #6e887e;
   text-transform: uppercase;
 }
 
 /* Panel Derecho: Las 3 Columnas de Rutinas */
 .rutinas-columnas-container {
   flex: 1;
+  min-width: 0;
+  min-height: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
   gap: 16px;
-  overflow-y: auto;
 }
 
 .rutina-columna-card {
-  background-color: #1E1E1E;
+  background-color: #1e1e1e;
   border: 1px solid rgba(110, 136, 126, 0.3);
   border-radius: 12px;
   padding: 16px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Wrapper interno (header + lista): ocupa el espacio y deja scrollear la lista */
+.rutina-columna-card > div:first-child {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .rutina-columna-header {
+  flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -170,7 +190,7 @@
 
 .badge-activa {
   background-color: rgba(0, 255, 0, 0.1);
-  color: #00FF00;
+  color: #00ff00;
   font-size: 11px;
   padding: 2px 8px;
   border-radius: 12px;
@@ -182,14 +202,14 @@
   border-radius: 8px;
   padding: 30px 10px;
   text-align: center;
-  color: #6E887E;
+  color: #6e887e;
   font-size: 13px;
   margin-bottom: 12px;
 }
 
 .dropzone-area:hover {
-  border-color: #00FF00;
-  color: #FFFFFF;
+  border-color: #00ff00;
+  color: #ffffff;
 }
 
 /* Footer / Botonera */
@@ -204,8 +224,8 @@
 
 .btn-secundario {
   background: transparent;
-  border: 1px solid #6E887E;
-  color: #FFFFFF;
+  border: 1px solid #6e887e;
+  color: #ffffff;
   padding: 8px 16px;
   border-radius: 8px;
   font-weight: bold;
@@ -218,7 +238,7 @@
 }
 
 .btn-primario {
-  background-color: #00FF00;
+  background-color: #00ff00;
   border: none;
   color: #121212;
   padding: 8px 16px;

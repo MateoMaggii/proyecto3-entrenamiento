@@ -1,36 +1,51 @@
-export interface Pausa {
-  min: number;
-  seg: number;
+export type NumeroRutina = 1 | 2 | 3;
+
+export interface EjercicioPlan {
+  id: number;
+  nombre: string;
+  tipo: string;
+  pesoInicial?: number | null; // kg recomendados (opcional)
+  // ...agregá acá cualquier otro campo que ya use tu librería
+  // de ejercicios (grupo muscular, descripción, etc.)
+  imagen?: string;
 }
 
-export interface ProgresionSemana {
-  semana: number;
-  series: number;
-  repeticiones: number;
-  rir: number;
+export type RutinasPlan = Record<NumeroRutina, EjercicioPlan[]>;
+
+export interface Pausa {
+  minutos: number;
+  segundos: number;
 }
 
 export interface PlanFormState {
   alumnoId: number | null;
+  nombre: string;
   fechaInicio: string; // yyyy-mm-dd
-  fechaFin: string;    // yyyy-mm-dd
   microPausa: Pausa;
   macroPausa: Pausa;
+  incluyeCardio: boolean;
+  incluyeEstiramiento: boolean;
 }
 
 export type PlanFormErrores = Partial<
-  Record<"alumno" | "fechaInicio" | "fechaFin" | "microPausa" | "macroPausa", string>
+  Record<"alumno" | "nombre" | "fechaInicio" | "microPausa" | "macroPausa", string>
 >;
 
-// Mismos valores que manda el backend (tipo: "CORE" | "FUERZA" ...), así no hace falta mapper
-export type TipoEjercicio = "CORE" | "FUERZA" ;
-
-export interface EjercicioPlan {
-  id: number; // ejercicioId del backend
-  nombre: string;
-  tipo: TipoEjercicio;
-  imagen: string;
+// Cuerpo del POST /planes-entrenamiento (espejo de CrearPlanEntrenamientoDto)
+export interface CrearItemRutinaPayload {
+  ejercicioId: number;
+  tipo: string;
+  pesoInicialRecomendado: number | null;
+  observacion: string | null;
 }
 
-export type NumeroRutina = 1 | 2 | 3;
-export type RutinasPlan = Record<NumeroRutina, EjercicioPlan[]>;
+export interface CrearPlanPayload {
+  alumnoId: number;
+  nombre: string;
+  fechaInicio: string;
+  microPausa: Pausa;
+  macroPausa: Pausa;
+  rutinas: { items: CrearItemRutinaPayload[] }[];
+  incluyeCardio: boolean;
+  incluyeEstiramiento: boolean;
+}

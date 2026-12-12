@@ -1,12 +1,12 @@
-
 import { useState, type FormEvent } from "react";
-
+import { ValidationError } from 'yup';
 import "./FormularioInicioSesion.css";
 import  { Button } from "../../../../components/Button/Button";
 import { LoadingSpinner } from "../../../../components/LoadingSpinner/LoadingSpinner";
+import { loginSchema } from "../../validations/loginSchema";
 
 interface FormularioInicioSesionProps {
-  onSubmit: (correo: string, contrasena: string) => void | Promise<void>;
+  onSubmit: (correo: string, contrasenia: string) => void | Promise<void>;
   cargando?: boolean;
   error?: string;
 }
@@ -87,14 +87,41 @@ export default function FormularioInicioSesion({
   error,
 }: FormularioInicioSesionProps) {
   const [correo, setCorreo] = useState("");
-  const [contrasena, setContrasena] = useState("");
+  const [contrasenia, setContrasenia] = useState("");
   const [mostrarContrasena, setMostrarContrasena] = useState(false);
+  const [errores, setErrores] = useState<{ correo?: string; contrasenia?: string }>({});
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setErrores({}); 
 
-    await onSubmit(correo.trim(), contrasena);
+    try {
+      await loginSchema.validate({ correo, contrasenia }, { abortEarly: false });
+      await onSubmit(correo.trim(), contrasenia);
+    } catch (err) {
+      if (err instanceof ValidationError) {
+        console.log("Errores de Yup:", err.errors);
+        const newErrores: { correo?: string; contrasenia?: string } = {};
+        err.inner.forEach((error) => {
+          if (error.path) {
+            newErrores[error.path as 'correo' | 'contrasenia'] = error.message;
+          }
+        });
+        setErrores(newErrores);
+      }
+    }
   };
+
+  const handleCorreoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setCorreo(e.target.value);
+    if (errores.correo) setErrores(prev => ({ ...prev, correo: undefined }));
+  };
+
+  const handleContraseniaChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setContrasenia(e.target.value);
+    if (errores.contrasenia) setErrores(prev => ({ ...prev, contrasenia: undefined }));
+  };
+
 
   return (
     <section className="formulario-login">
@@ -115,14 +142,14 @@ export default function FormularioInicioSesion({
 
       <form
         className="formulario-login__form"
-        onSubmit={handleSubmit}
+        onSubmit={handleSubmit} noValidate
       >
         <div className="formulario-login__campo">
           <label htmlFor="correo">
             Correo electrónico
           </label>
-
-          <div className="formulario-login__input-contenedor">
+          
+          <div className={`formulario-login__input-contenedor ${errores.correo ? 'error' : ''}`}>
             <span className="formulario-login__input-icono">
               <IconoUsuario />
             </span>
@@ -133,31 +160,36 @@ export default function FormularioInicioSesion({
               type="email"
               placeholder="Ingresá tu correo electrónico"
               value={correo}
-              onChange={(e) => setCorreo(e.target.value)}
+              onChange={handleCorreoChange}
               autoComplete="username"
               required
               disabled={cargando}
             />
           </div>
+           {errores.correo && (
+            <span style={{ color: 'var(--color-rojo-bordo)', fontSize: '0.8rem', marginTop: '0.3rem', display: 'block' }}>
+              {errores.correo}
+            </span>
+          )}
         </div>
 
         <div className="formulario-login__campo">
-          <label htmlFor="contrasena">
+          <label htmlFor="contrasenia">
             Contraseña
           </label>
 
-          <div className="formulario-login__input-contenedor">
+          <div className={`formulario-login__input-contenedor ${errores.contrasenia ? 'error' : ''}`}>
             <span className="formulario-login__input-icono">
               <IconoCandado />
             </span>
 
             <input
-              id="contrasena"
-              name="contrasena"
+              id="contrasenia"
+              name="contrasenia"
               type={mostrarContrasena ? "text" : "password"}
               placeholder="Ingresá tu contraseña"
-              value={contrasena}
-              onChange={(e) => setContrasena(e.target.value)}
+              value={contrasenia}
+              onChange={handleContraseniaChange}
               autoComplete="current-password"
               required
               disabled={cargando}
@@ -178,6 +210,11 @@ export default function FormularioInicioSesion({
               {mostrarContrasena ? <IconoOcultar /> : <IconoMostrar />}
             </button>
           </div>
+          {errores.contrasenia && (
+            <span style={{ color: 'var(--color-rojo-bordo)', fontSize: '0.8rem', marginTop: '0.3rem', display: 'block' }}>
+              {errores.contrasenia}
+            </span>
+          )}
         </div>
 
         {error && (

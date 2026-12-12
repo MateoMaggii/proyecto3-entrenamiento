@@ -11,19 +11,20 @@ import { ALUMNO_FINDER, type AlumnoFinder } from '../../../../application/finder
 import { CrearAlumnoDto } from './dtos/crear-alumno.dto';
 import { ModificarAlumnoDto } from './dtos/modificar-alumno.dto';
 import { AlumnoResponse } from '../../../../application/responses/alumno.response';
-import { BuscarAlumnosQuery } from 'src/modules/alumnos/application/use-cases/buscar-alumnos/buscar-alumnos.query';
+import { BuscarAlumnosQuery } from '../../../../application/use-cases/buscar-alumnos/buscar-alumnos.query';
+import { BuscarAlumnosUseCase } from '../../../../application/use-cases/buscar-alumnos/buscar-alumnos.use-case';
 
 @Controller('alumnos')
 export class AlumnosController {
-  buscarAlumnosUseCase: any;
   constructor(
     private readonly crearUseCase: CrearAlumnoUseCase,
     private readonly modificarUseCase: ModificarAlumnoUseCase,
     private readonly eliminarUseCase: EliminarAlumnoUseCase,
     private readonly obtenerUseCase: ObtenerAlumnoUseCase,
+    private readonly buscarAlumnosUseCase: BuscarAlumnosUseCase,
     @Inject(ALUMNO_FINDER)
-    private readonly alumnoFinder: AlumnoFinder, // Para listar (si no usás un use case para eso)
-  ) {}
+      private readonly alumnoFinder: AlumnoFinder, // Para listar (si no usás un use case para eso)
+    ) {}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)

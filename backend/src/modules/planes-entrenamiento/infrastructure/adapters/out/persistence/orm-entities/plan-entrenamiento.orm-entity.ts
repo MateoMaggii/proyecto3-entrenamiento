@@ -9,9 +9,6 @@ export class PlanEntrenamientoOrmEntity {
   @Column('int', { name: 'alumno_id' })
   alumnoId!: number;
 
-  @Column('int', { name: 'objetivo_id' })
-  objetivoId!: number;
-
   @Column('varchar', { length: 150 })
   nombre!: string;
 

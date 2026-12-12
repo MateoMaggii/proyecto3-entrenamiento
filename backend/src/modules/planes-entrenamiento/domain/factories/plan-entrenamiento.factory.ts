@@ -10,7 +10,6 @@ import { TipoEjercicio } from '../../../../shared/domain/enums/tipo-ejercicio.en
 export class PlanEntrenamientoFactory {
   crear(input: {
     alumnoId: number;
-    objetivoId: number;
     nombre: string;
     fechaInicio: Date;
     numeroPlan: number;
@@ -26,8 +25,8 @@ export class PlanEntrenamientoFactory {
       }[] 
     }[];
     calentamiento: string;
-    estiramiento: string;
-    cardio: string;
+    cardio: string | null;          // 👈 string | null
+    estiramiento: string | null; 
   }): PlanEntrenamiento {
     
     const rutinas = input.rutinas.map((r, idx) => 
@@ -47,7 +46,6 @@ export class PlanEntrenamientoFactory {
 
     return PlanEntrenamiento.crear({
       alumnoId: input.alumnoId,
-      objetivoId: input.objetivoId,
       nombre: input.nombre,
       numero: NumeroPlan.crear(input.numeroPlan),
       periodo: PeriodoPlan.desdeInicio(input.fechaInicio),

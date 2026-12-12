@@ -1,7 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { SESION_CONSULTA_PORT, type SesionConsultaPort, type HistorialPesoItem } from '../../ports/sesion-consulta.port';
 import { PLAN_CONSULTA_PORT, type PlanConsultaPort } from '../../ports/plan-consulta.port';
-import { EvolucionEjercicioResponse } from '../../responses/evolucion-ejercicios.response';
+import {
+  EvolucionEjercicioResponse,
+  RegistroPesoResponse,
+} from '../../responses/evolucion-ejercicios.response';
 
 @Injectable()
 export class ObtenerEvolucionPesosUseCase {
@@ -16,8 +19,8 @@ export class ObtenerEvolucionPesosUseCase {
 
     // 1. Traemos TODO el historial (sin filtrar por plan) para el PR
     const historialTotal = await this.sesionPort.obtenerHistorialPesos(alumnoId);
-    
-    // 2. Traemos SOLO el historial del plan actual (para la variación)
+
+    // 2. Traemos SOLO el historial del plan actual (variación e historial del gráfico)
     const historialPlanActual = await this.sesionPort.obtenerHistorialPesos(alumnoId, plan.id);
 
     // Agrupamos ambos historiales por ejercicio
@@ -35,17 +38,27 @@ export class ObtenerEvolucionPesosUseCase {
 
     const resultado: EvolucionEjercicioResponse[] = [];
 
+    // El mismo ejercicio puede estar en varias rutinas: se informa una sola vez
+    const procesados = new Set<number>();
+
     // Iteramos sobre los ejercicios del plan actual
     for (const rutina of plan.rutinas) {
       for (const item of rutina.items) {
-        const pesosTotales = porEjercicioTotal.get(item.ejercicioId) || [];
-        const pesosPlan = porEjercicioPlan.get(item.ejercicioId) || [];
+        if (procesados.has(item.ejercicioId)) continue;
+        procesados.add(item.ejercicioId);
+
+        const pesosTotales = porEjercicioTotal.get(item.ejercicioId) ?? [];
 
         // Si no hay registros ni siquiera históricos, no mostramos nada
         if (pesosTotales.length === 0) continue;
 
         // --- CÁLCULO DEL PR (Histórico) ---
-        const prItem = pesosTotales.reduce((max, p) => p.peso > max.peso ? p : max, pesosTotales[0]);
+        const prItem = pesosTotales.reduce((max, p) => (p.peso > max.peso ? p : max), pesosTotales[0]);
+
+        // --- SESIONES DEL PLAN ACTUAL (de más vieja a más nueva) ---
+        const sesionesPlan = [...(porEjercicioPlan.get(item.ejercicioId) ?? [])].sort(
+          (a, b) => a.fecha.getTime() - b.fecha.getTime(),
+        );
 
         // --- CÁLCULO DE VARIACIÓN (Solo Plan Actual) ---
         let pesoAnterior: number | null = null;
@@ -53,15 +66,14 @@ export class ObtenerEvolucionPesosUseCase {
         let variacion: number | null = null;
         let porcentaje: number | null = null;
 
-        if (pesosPlan.length > 0) {
-          pesosPlan.sort((a, b) => b.fecha.getTime() - a.fecha.getTime());
-          pesoReciente = pesosPlan[0].peso;
-          
-          if (pesosPlan.length > 1) {
-            pesoAnterior = pesosPlan[1].peso;
+        if (sesionesPlan.length > 0) {
+          pesoReciente = sesionesPlan[sesionesPlan.length - 1].peso;
+
+          if (sesionesPlan.length > 1) {
+            pesoAnterior = sesionesPlan[sesionesPlan.length - 2].peso;
             variacion = pesoReciente - pesoAnterior;
             if (pesoAnterior > 0) {
-              porcentaje = ((pesoReciente - pesoAnterior) / pesoAnterior) * 100;
+              porcentaje = Math.round((variacion / pesoAnterior) * 1000) / 10; // 1 decimal
             }
           }
         }
@@ -69,12 +81,14 @@ export class ObtenerEvolucionPesosUseCase {
         resultado.push(new EvolucionEjercicioResponse(
           item.ejercicioId,
           pesosTotales[0].nombreEjercicio, // Usamos el nombre que vino del historial
+          item.tipo,
           pesoAnterior,
           pesoReciente,
           variacion,
           porcentaje,
           prItem.peso,
           prItem.fecha.toISOString(),
+          sesionesPlan.map((s) => new RegistroPesoResponse(s.fecha.toISOString(), s.peso)),
         ));
       }
     }

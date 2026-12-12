@@ -1,0 +1,16 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": "..",
+  "testRegex": "test/integracion/.*\\.spec\\.ts$",
+  "transform": {
+    "^.+\\.ts$": "ts-jest",
+    "node_modules.+\\.js$": "<rootDir>/test/integracion/esm-a-cjs.js"
+  },
+  "transformIgnorePatterns": [
+    "node_modules[/\\\\](?!@nestjs[/\\\\](typeorm|config|schedule|mapped-types)[/\\\\])"
+  ],
+  "testEnvironment": "node",
+  "moduleNameMapper": { "^src/(.*)$": "<rootDir>/src/$1" },
+  "setupFiles": ["<rootDir>/test/integracion/cargar-env.ts"],
+  "testTimeout": 180000
+}

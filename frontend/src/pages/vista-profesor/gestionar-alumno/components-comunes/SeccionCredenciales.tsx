@@ -12,6 +12,7 @@ interface SeccionCredencialesProps {
     valor: string,
   ) => void;
   disabled?: boolean;
+  contraseniaOpcional?: boolean;
 }
 
 export const SeccionCredenciales: React.FC<SeccionCredencialesProps> = ({
@@ -20,6 +21,7 @@ export const SeccionCredenciales: React.FC<SeccionCredencialesProps> = ({
   errores,
   onCampoChange,
   disabled = false,
+  contraseniaOpcional = false,
 }) => (
   <section className="gestionar-alumno-seccion">
     <h3 className="gestionar-alumno-seccion-titulo">Credenciales de acceso</h3>
@@ -40,6 +42,7 @@ export const SeccionCredenciales: React.FC<SeccionCredencialesProps> = ({
       value={contrasenia}
       error={errores.contrasenia}
       disabled={disabled}
+      opcional={contraseniaOpcional}
       onChange={(valor) => onCampoChange('contrasenia', valor)}
     />
   </section>

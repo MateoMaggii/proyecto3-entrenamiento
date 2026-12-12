@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { Alumno, AlumnoFormValues } from '../types/alumno';
+import { ApiError } from '../api/ApiError';
 import { AlumnoService } from '../services/alumnoService';
+import type { Alumno, AlumnoFormValues } from '../types/alumno';
 import { AlumnoContext } from './useAlumnos';
 
 export const AlumnoProvider = ({ children }: { children: ReactNode }) => {
@@ -17,7 +18,11 @@ export const AlumnoProvider = ({ children }: { children: ReactNode }) => {
       setAlumnos(data);
     } catch (err) {
       console.error(err);
-      setError('No se pudieron cargar los alumnos. Revisá tu conexión.');
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : 'No se pudieron cargar los alumnos. Revisá tu conexión.',
+      );
     } finally {
       setCargando(false);
     }
@@ -36,7 +41,11 @@ export const AlumnoProvider = ({ children }: { children: ReactNode }) => {
       } catch (err) {
         console.error(err);
         if (!cancelado) {
-          setError('No se pudieron cargar los alumnos. Revisá tu conexión.');
+          setError(
+            err instanceof ApiError
+              ? err.message
+              : 'No se pudieron cargar los alumnos. Revisá tu conexión.',
+          );
         }
       } finally {
         if (!cancelado) {
@@ -59,9 +68,7 @@ export const AlumnoProvider = ({ children }: { children: ReactNode }) => {
       return creado;
     } catch (err) {
       console.error(err);
-      throw new Error('No se pudo registrar el alumno. Intentá nuevamente.', {
-        cause: err,
-      });
+      throw err;
     }
   };
 
@@ -77,9 +84,7 @@ export const AlumnoProvider = ({ children }: { children: ReactNode }) => {
       return actualizado;
     } catch (err) {
       console.error(err);
-      throw new Error('No se pudo actualizar el alumno. Intentá nuevamente.', {
-        cause: err,
-      });
+      throw err;
     }
   };
 
@@ -89,9 +94,7 @@ export const AlumnoProvider = ({ children }: { children: ReactNode }) => {
       setAlumnos((prev) => prev.filter((alumno) => alumno.id !== id));
     } catch (err) {
       console.error(err);
-      throw new Error('No se pudo eliminar el alumno. Intentá nuevamente.', {
-        cause: err,
-      });
+      throw err;
     }
   };
 

@@ -10,6 +10,8 @@ export class AlumnoResponse {
     public readonly correo: string,
     public readonly activo: boolean,
     public readonly objetivos: ObjetivoAlumno[],
+    public readonly telefono: string,
+    public readonly creadoEn: string,
   ) {}
 
   static desdeDominio(alumno: Alumno): AlumnoResponse {
@@ -21,6 +23,8 @@ export class AlumnoResponse {
       alumno.getCorreo().getValor(),
       alumno.estaActivo(),
       [...alumno.getObjetivos()],
+      alumno.getTelefono(),
+      alumno.getCreadoEn().toISOString(),
     );
   }
 }

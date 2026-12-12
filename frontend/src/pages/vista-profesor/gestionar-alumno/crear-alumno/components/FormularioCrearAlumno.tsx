@@ -11,6 +11,7 @@ import type {
 interface FormularioCrearAlumnoProps {
   onRegistrar: (datos: AlumnoFormValues) => Promise<void> | void;
   onCancelar: () => void;
+  onCambioCampo?: () => void;
   guardando?: boolean;
   errorEnvio?: string | null;
 }
@@ -28,6 +29,7 @@ const VALORES_INICIALES: AlumnoFormValues = {
 export const FormularioCrearAlumno: React.FC<FormularioCrearAlumnoProps> = ({
   onRegistrar,
   onCancelar,
+  onCambioCampo,
   guardando = false,
   errorEnvio = null,
 }) => {
@@ -42,6 +44,7 @@ export const FormularioCrearAlumno: React.FC<FormularioCrearAlumnoProps> = ({
     if (errores[campo]) {
       setErrores((prev) => ({ ...prev, [campo]: undefined }));
     }
+    onCambioCampo?.();
   };
 
   const handleToggleObjetivo = (objetivo: ObjetivoAlumno) => {
@@ -54,6 +57,7 @@ export const FormularioCrearAlumno: React.FC<FormularioCrearAlumnoProps> = ({
     if (errores.objetivos) {
       setErrores((prev) => ({ ...prev, objetivos: undefined }));
     }
+    onCambioCampo?.();
   };
 
   const limpiarFormulario = () => {
@@ -72,7 +76,10 @@ export const FormularioCrearAlumno: React.FC<FormularioCrearAlumnoProps> = ({
       objetivos: [...valores.objetivos],
     };
 
-    const nuevosErrores = validarFormularioAlumno(valoresNormalizados);
+    const nuevosErrores = await validarFormularioAlumno(
+      valoresNormalizados,
+      'crear',
+    );
     if (Object.keys(nuevosErrores).length > 0) {
       setErrores(nuevosErrores);
       return;
@@ -82,7 +89,7 @@ export const FormularioCrearAlumno: React.FC<FormularioCrearAlumnoProps> = ({
       await onRegistrar(valoresNormalizados);
       limpiarFormulario();
     } catch {
-      // El componente padre muestra el errorEnvio
+      // El componente padre muestra el errorEnvio o AlertaReglaAlumno
     }
   };
 

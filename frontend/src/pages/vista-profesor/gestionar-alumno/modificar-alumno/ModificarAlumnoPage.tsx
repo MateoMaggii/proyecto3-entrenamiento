@@ -5,6 +5,8 @@ import { ErrorMessage } from '../../../../components/ErrorMessage/ErrorMessage';
 import { LoadingSpinner } from '../../../../components/LoadingSpinner/LoadingSpinner';
 import { Select } from '../../../../components/Select/Select';
 import { useAlumnos } from '../../../../context/useAlumnos';
+import { useReglaDeNegocio } from '../../../../hooks/useReglaDeNegocio';
+import { AlertaReglaAlumno } from '../components-comunes/AlertaReglaAlumno';
 import { NotificacionToast } from '../components-comunes/NotificacionToast';
 import type { Alumno, AlumnoFormValues } from '../components-comunes/types';
 import { FormularioModificarAlumno } from './components/FormularioModificarAlumno';
@@ -13,6 +15,7 @@ import '../components-comunes/gestionar-alumno.css';
 
 export const ModificarAlumnoPage: React.FC = () => {
   const { alumnos, cargando, error, recargar, actualizarAlumno } = useAlumnos();
+  const { regla, manejar, limpiar } = useReglaDeNegocio();
   const [alumnoSeleccionadoId, setAlumnoSeleccionadoId] = useState<string>('');
   const [resetKey, setResetKey] = useState(0);
   const [guardando, setGuardando] = useState(false);
@@ -76,12 +79,17 @@ export const ModificarAlumnoPage: React.FC = () => {
     try {
       setGuardando(true);
       setErrorEnvio(null);
+      limpiar();
       const actualizado = await actualizarAlumno(alumnoSeleccionado.id, datos);
       setUltimoGuardado(actualizado);
+      setResetKey((prev) => prev + 1);
       mostrarToast(
         `Datos de "${actualizado.nombre} ${actualizado.apellido}" actualizados correctamente.`,
       );
     } catch (err) {
+      if (manejar(err)) {
+        throw err;
+      }
       const mensaje =
         err instanceof Error
           ? err.message
@@ -95,6 +103,7 @@ export const ModificarAlumnoPage: React.FC = () => {
 
   const handleCancelar = (hayCambios: boolean) => {
     setErrorEnvio(null);
+    limpiar();
     if (hayCambios) {
       setMostrarDialogoDescartar(true);
       return;
@@ -106,11 +115,23 @@ export const ModificarAlumnoPage: React.FC = () => {
     setResetKey((prev) => prev + 1);
     setUltimoGuardado(null);
     setErrorEnvio(null);
+    limpiar();
     setMostrarDialogoDescartar(false);
+  };
+
+  const handleCambioCampo = () => {
+    if (regla) limpiar();
+    if (errorEnvio) setErrorEnvio(null);
   };
 
   return (
     <main className="gestionar-alumno-pagina">
+      <AlertaReglaAlumno
+        regla={regla}
+        operacion="modificar"
+        onCerrar={limpiar}
+      />
+
       {alumnos.length > 1 && (
         <section className="gestionar-alumno-selector-card">
           <Select
@@ -125,6 +146,7 @@ export const ModificarAlumnoPage: React.FC = () => {
               setAlumnoSeleccionadoId(e.target.value);
               setUltimoGuardado(null);
               setErrorEnvio(null);
+              limpiar();
               setResetKey((prev) => prev + 1);
             }}
           />
@@ -136,6 +158,7 @@ export const ModificarAlumnoPage: React.FC = () => {
         alumno={alumnoSeleccionado}
         onGuardar={handleGuardar}
         onCancelar={handleCancelar}
+        onCambioCampo={handleCambioCampo}
         guardando={guardando}
         errorEnvio={errorEnvio}
       />

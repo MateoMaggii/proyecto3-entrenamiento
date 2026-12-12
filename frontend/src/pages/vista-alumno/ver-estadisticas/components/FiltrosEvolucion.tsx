@@ -1,96 +1,45 @@
-// FiltrosEvolucion.tsx
-// Componente de filtrado en cascada: 1° Rutina -> 2° Tipo de Ejercicio -> 3° Ejercicio
-import type {
-  TipoEjercicioEstadistica,
-  EjercicioEvolucion,
-} from "../types/estadisticas.types";
 
-interface FiltrosEvolucionProps {
+import type { TipoFiltro } from "../hooks/useFiltrosEvolucion";
+import GrupoFiltro from "./GrupoFiltro";
+import BotonFiltro from "./BotonFiltro";
+import type { ItemRutina } from "../../../../types/plan";
+
+interface Props {
   rutinasDisponibles: number[];
   rutinaSeleccionada: number;
   onCambiarRutina: (rutinaNumero: number) => void;
-  tipoSeleccionado: TipoEjercicioEstadistica;
-  onCambiarTipo: (tipo: TipoEjercicioEstadistica) => void;
-  ejerciciosFiltrados: EjercicioEvolucion[];
+  tipoSeleccionado: TipoFiltro;
+  onCambiarTipo: (tipo: TipoFiltro) => void;
+  ejerciciosFiltrados: ItemRutina[];
   ejercicioSeleccionadoId: number;
   onCambiarEjercicio: (ejercicioId: number) => void;
 }
 
+const TIPOS: { valor: TipoFiltro; etiqueta: string }[] = [
+  { valor: "FUERZA", etiqueta: "Fuerza" },
+  { valor: "CORE", etiqueta: "Core" },
+];
+
 export default function FiltrosEvolucion({
-  rutinasDisponibles,
-  rutinaSeleccionada,
-  onCambiarRutina,
-  tipoSeleccionado,
-  onCambiarTipo,
-  ejerciciosFiltrados,
-  ejercicioSeleccionadoId,
-  onCambiarEjercicio,
-}: FiltrosEvolucionProps) {
+
+  tipoSeleccionado, onCambiarTipo,
+  ejerciciosFiltrados, ejercicioSeleccionadoId, onCambiarEjercicio,
+}: Props) {
   return (
     <div className="estadisticas__filtros-cascada">
-      {/* 1° Filtro: Rutina */}
-      <div className="estadisticas__filtro-grupo">
-        <label className="estadisticas__filtro-etiqueta">
-          1. Seleccionar rutina:
-        </label>
-        <div className="estadisticas__filtro-opciones">
-          {rutinasDisponibles.map((num) => {
-            const activo = num === rutinaSeleccionada;
-            return (
-              <button
-                key={num}
-                type="button"
-                className={`estadisticas__btn-filtro ${
-                  activo ? "estadisticas__btn-filtro--activo" : ""
-                }`}
-                onClick={() => onCambiarRutina(num)}
-              >
-                Rutina {num}
-              </button>
-            );
-          })}
-        </div>
-      </div>
 
-      {/* 2° Filtro: Tipo de ejercicio (Core y Fuerza) */}
-      <div className="estadisticas__filtro-grupo">
-        <label className="estadisticas__filtro-etiqueta">
-          2. Tipo de ejercicio:
-        </label>
-        <div className="estadisticas__filtro-opciones">
-          <button
-            type="button"
-            className={`estadisticas__btn-filtro ${
-              tipoSeleccionado === "fuerza"
-                ? "estadisticas__btn-filtro--activo"
-                : ""
-            }`}
-            onClick={() => onCambiarTipo("fuerza")}
-          >
-            Fuerza
-          </button>
-          <button
-            type="button"
-            className={`estadisticas__btn-filtro ${
-              tipoSeleccionado === "core"
-                ? "estadisticas__btn-filtro--activo"
-                : ""
-            }`}
-            onClick={() => onCambiarTipo("core")}
-          >
-            Core
-          </button>
-        </div>
-      </div>
 
-      {/* 3° Filtro: Ejercicio */}
-      <div className="estadisticas__filtro-grupo">
-        <label
-          htmlFor="select-ejercicio"
-          className="estadisticas__filtro-etiqueta"
-        >
-          3. Ejercicio a consultar:
-        </label>
+      <GrupoFiltro etiqueta="1. Tipo de ejercicio:">
+        <div className="estadisticas__filtro-opciones">
+          {TIPOS.map((t) => (
+            <BotonFiltro key={t.valor} activo={t.valor === tipoSeleccionado} onClick={() => onCambiarTipo(t.valor)}>
+              {t.etiqueta}
+            </BotonFiltro>
+          ))}
+        </div>
+      </GrupoFiltro>
+
+      <GrupoFiltro etiqueta="2. Ejercicio a consultar:" htmlFor="select-ejercicio">
         {ejerciciosFiltrados.length > 0 ? (
           <select
             id="select-ejercicio"
@@ -99,18 +48,15 @@ export default function FiltrosEvolucion({
             onChange={(e) => onCambiarEjercicio(Number(e.target.value))}
           >
             {ejerciciosFiltrados.map((ej) => (
-              <option key={ej.id} value={ej.id}>
-                {ej.nombre}
+              <option key={ej.id} value={ej.ejercicioId}>
+                {ej.nombreEjercicio}
               </option>
             ))}
           </select>
         ) : (
-          <p className="estadisticas__filtro-vacio">
-            No hay ejercicios registrados para esta combinación.
-          </p>
+          <p className="estadisticas__filtro-vacio">No hay ejercicios para esta combinación.</p>
         )}
-      </div>
+      </GrupoFiltro>
     </div>
   );
 }
-

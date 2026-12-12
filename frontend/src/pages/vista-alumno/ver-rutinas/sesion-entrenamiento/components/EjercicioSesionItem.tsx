@@ -3,7 +3,7 @@
 // Se considera completado automáticamente cuando se cargan todas sus series.
 
 import type { EjercicioSesion } from "../types/sesion.types";
-import { esPesoValido, esRepeticionesValidas } from "../utils/validacionSerie";
+import { errorDeCampo } from "../utils/validacionSerie";
 
 interface EjercicioSesionItemProps {
   ejercicioSesion: EjercicioSesion;
@@ -108,10 +108,8 @@ export default function EjercicioSesionItem({
 
       {registro.series.map((serie) => {
         const claveSerie = `${ejercicioSesion.id}-${serie.numeroSerie}`;
-        const pesoInvalido = serie.peso.trim() !== "" && !esPesoValido(serie.peso);
-        const repeticionesInvalidas =
-          serie.repeticiones.trim() !== "" &&
-          !esRepeticionesValidas(serie.repeticiones);
+        const errorPeso = errorDeCampo("peso", serie.peso);
+        const errorRepeticiones = errorDeCampo("repeticiones", serie.repeticiones);
 
         return (
           <div key={claveSerie} className="sesion__serie-registro">
@@ -128,16 +126,14 @@ export default function EjercicioSesionItem({
                   autoComplete="off"
                   className="sesion__campo-input"
                   placeholder="Ej: 40"
-                  aria-invalid={pesoInvalido}
+                  aria-invalid={errorPeso !== null}
                   value={serie.peso}
                   onChange={(e) =>
                     onCambiarSerie(ejercicioSesion.id, serie.numeroSerie, "peso", e.target.value)
                   }
                 />
-                {pesoInvalido && (
-                  <span className="sesion__campo-error">
-                    Ingresá un número mayor o igual a cero.
-                  </span>
+                {errorPeso && (
+                  <span className="sesion__campo-error">{errorPeso}</span>
                 )}
               </div>
               <div className="sesion__campo">
@@ -151,16 +147,14 @@ export default function EjercicioSesionItem({
                   autoComplete="off"
                   className="sesion__campo-input"
                   placeholder="Ej: 12"
-                  aria-invalid={repeticionesInvalidas}
+                  aria-invalid={errorRepeticiones !== null}
                   value={serie.repeticiones}
                   onChange={(e) =>
                     onCambiarSerie(ejercicioSesion.id, serie.numeroSerie, "repeticiones", e.target.value)
                   }
                 />
-                {repeticionesInvalidas && (
-                  <span className="sesion__campo-error">
-                    Ingresá un número entero mayor o igual a cero.
-                  </span>
+                {errorRepeticiones && (
+                  <span className="sesion__campo-error">{errorRepeticiones}</span>
                 )}
               </div>
             </div>

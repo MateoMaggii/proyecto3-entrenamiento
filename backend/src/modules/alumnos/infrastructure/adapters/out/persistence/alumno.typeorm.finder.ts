@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Not } from 'typeorm';
+import { Repository } from 'typeorm';
 import { AlumnoFinder } from '../../../../application/finders/alumno.finder';
 import { AlumnoParaAuthResponse, AlumnoResponse } from '../../../../application/responses/alumno.response';
 import { AlumnoOrmEntity } from './orm-entities/alumno.orm-entity';
@@ -38,6 +38,13 @@ export class AlumnoTypeOrmFinder implements AlumnoFinder {
     };
 }
 
+  async buscarPorDni(dni: string): Promise<AlumnoResponse | null> {
+    const orm = await this.ormRepo.findOne({
+      where: { dni: dni.trim(), activo: true },
+    });
+    return orm ? this.mapearResponse(orm) : null;
+  }
+
   async listarTodos(): Promise<AlumnoResponse[]> {
     const orms = await this.ormRepo.find({ where: { activo: true } });
     return orms.map((orm) => this.mapearResponse(orm));
@@ -52,6 +59,8 @@ export class AlumnoTypeOrmFinder implements AlumnoFinder {
       orm.correo,
       orm.activo,
       (orm.objetivos || []) as ObjetivoAlumno[],
+      orm.telefono,
+      orm.creadoEn ? new Date(orm.creadoEn).toISOString() : new Date().toISOString(),
     );
   }
 

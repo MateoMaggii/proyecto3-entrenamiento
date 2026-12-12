@@ -17,7 +17,6 @@ export class PlanPersistenceMapper {
     return PlanEntrenamiento.reconstituir({
       id: orm.id,
       alumnoId: orm.alumnoId,
-      objetivoId: orm.objetivoId,
       nombre: orm.nombre,
       numero: NumeroPlan.crear(orm.numeroPlan),
       periodo: PeriodoPlan.reconstituir(orm.fechaInicio, orm.fechaFin),
@@ -50,7 +49,6 @@ export class PlanPersistenceMapper {
     if (plan.getId() !== null) orm.id = plan.getId()!;
     
     orm.alumnoId = plan.getAlumnoId();
-    orm.objetivoId = plan.getObjetivoId();
     orm.nombre = plan.getNombre();
     orm.numeroPlan = plan.getNumeroPlan();
     orm.fechaInicio = plan.getPeriodo().getInicio();

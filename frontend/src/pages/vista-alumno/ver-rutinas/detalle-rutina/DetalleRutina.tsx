@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { usePlanes } from "../../../../context/PlanContext";
+import { useAuth } from "../../../../context/AuthContext";
 import { IconoPesa } from "../../../../components/Icons";
 import { Button } from "../../../../components/Button/Button";
 import BotonVolver from "../components-comunes/BotonVolver";
@@ -14,40 +15,20 @@ import SeccionCardio from "./components/SeccionCardio";
 import SeccionEstiramiento from "./components/SeccionEstiramiento";
 import "./DetalleRutina.css";
 
-const ALUMNO_ID = 2; // temporal, después sale de la sesión
-
-// ⚠️ Temporal: el backend todavía no manda esto
-const CALENTAMIENTO = `MOV. TÓRAX CUADRUP. 2X10
-ROTAC. INT. EXT. CAD. 2X10
-DORSIFLEX TOB. 3X10
-PUENTE FRONTAL BAJO 15’’`;
-const CARDIO = "10' caminata";
-const ESTIRAMIENTO =
-  "Elongación de los grupos musculares durante 10'' cada uno desde abajo hacia arriba.";
-const PAUSAS = { microPausa: "1' 30''", macroPausa: "3'" };
-const PROGRESION = [
-  { semana: 1, series: 3, repeticiones: 12, rir: 3 },
-  { semana: 2, series: 3, repeticiones: 10, rir: 3 },
-  { semana: 3, series: 4, repeticiones: 8, rir: 3 },
-  { semana: 4, series: 3, repeticiones: 9, rir: 2 },
-];
+const formatearPausa = (p: { minutos: number; segundos: number }) =>
+  p.segundos === 0 ? `${p.minutos}'` : `${p.minutos}' ${p.segundos}''`;
 
 export default function DetalleRutina() {
   const navigate = useNavigate();
   const { id, rutinaId } = useParams<{ id: string; rutinaId: string }>();
+  const { usuario } = useAuth();
   const { planActivo, cargando, error, cargarPlanActivo } = usePlanes();
 
   useEffect(() => {
-    if (!planActivo) cargarPlanActivo(ALUMNO_ID);
+    if (usuario && !planActivo) cargarPlanActivo(usuario.id);
   }, []);
 
-  const rutina =
-    planActivo && String(planActivo.id) === id
-      ? planActivo.rutinas.find((r) => r.id === Number(rutinaId))
-      : undefined;
-
   const volver = () => navigate(`/planes/${id}/rutinas`);
-
   const iniciarEntrenamiento = () =>
     navigate(`/planes/${id}/rutinas/${rutinaId}/sesion`);
 
@@ -58,11 +39,15 @@ export default function DetalleRutina() {
       <MensajeEstado
         tipo="error"
         mensaje="No se pudo cargar la rutina."
-        onAccion={() => cargarPlanActivo(ALUMNO_ID)}
+        onAccion={() => usuario && cargarPlanActivo(usuario.id)}
         textoAccion="Reintentar"
       />
     );
-  if (!rutina)
+
+  const plan = planActivo && String(planActivo.id) === id ? planActivo : null;
+  const rutina = plan?.rutinas.find((r) => r.id === Number(rutinaId));
+
+  if (!plan || !rutina)
     return (
       <MensajeEstado
         tipo="error"
@@ -74,6 +59,15 @@ export default function DetalleRutina() {
 
   const core = rutina.items.filter((i) => i.tipo === "CORE");
   const fuerza = rutina.items.filter((i) => i.tipo === "FUERZA");
+
+  const calentamiento = plan.calentamiento?.trim() ?? "";
+  const cardio = plan.cardio?.trim() ?? "";
+  const estiramiento = plan.estiramiento?.trim() ?? "";
+
+  const pausas = {
+    microPausa: formatearPausa(plan.microPausa),
+    macroPausa: formatearPausa(plan.macroPausa),
+  };
 
   return (
     <main className="detalle-rutina">
@@ -87,13 +81,13 @@ export default function DetalleRutina() {
           badge={`${rutina.items.length} EJERCICIOS EN TOTAL`}
         />
 
-        <PausasRecomendadas pausas={PAUSAS} />
-        <ProgresionSemanal progresiones={PROGRESION} />
-        <SeccionCalentamiento indicaciones={CALENTAMIENTO} />
+        <PausasRecomendadas pausas={pausas} />
+        <ProgresionSemanal progresiones={plan.progresionSemanal} />
+        {calentamiento && <SeccionCalentamiento indicaciones={calentamiento} />}
         <SeccionEjercicios titulo="Core" ejercicios={core} />
         <SeccionEjercicios titulo="Fuerza" ejercicios={fuerza} />
-        <SeccionCardio cardio={CARDIO} />
-        <SeccionEstiramiento descripcion={ESTIRAMIENTO} />
+        {cardio && <SeccionCardio cardio={cardio} />}
+        {estiramiento && <SeccionEstiramiento descripcion={estiramiento} />}
 
         <div className="detalle-rutina__acciones">
           <Button
@@ -105,7 +99,6 @@ export default function DetalleRutina() {
             Iniciar entrenamiento
           </Button>
         </div>
-
       </div>
     </main>
   );

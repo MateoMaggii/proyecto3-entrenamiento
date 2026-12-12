@@ -18,6 +18,7 @@ interface FormularioModificarAlumnoProps {
   alumno: Alumno;
   onGuardar: (datos: AlumnoFormValues) => Promise<void> | void;
   onCancelar: (hayCambios: boolean) => void;
+  onCambioCampo?: () => void;
   guardando?: boolean;
   errorEnvio?: string | null;
 }
@@ -38,6 +39,7 @@ export const FormularioModificarAlumno: React.FC<
   alumno,
   onGuardar,
   onCancelar,
+  onCambioCampo,
   guardando = false,
   errorEnvio = null,
 }) => {
@@ -56,6 +58,7 @@ export const FormularioModificarAlumno: React.FC<
     if (errores[campo]) {
       setErrores((prev) => ({ ...prev, [campo]: undefined }));
     }
+    onCambioCampo?.();
   };
 
   const handleToggleObjetivo = (objetivo: ObjetivoAlumno) => {
@@ -68,11 +71,13 @@ export const FormularioModificarAlumno: React.FC<
     if (errores.objetivos) {
       setErrores((prev) => ({ ...prev, objetivos: undefined }));
     }
+    onCambioCampo?.();
   };
 
   const handleRestaurar = () => {
     setValores(extraerValoresIniciales(alumno));
     setErrores({});
+    onCambioCampo?.();
   };
 
   const handleSubmit = async () => {
@@ -86,7 +91,10 @@ export const FormularioModificarAlumno: React.FC<
       objetivos: [...valores.objetivos],
     };
 
-    const nuevosErrores = validarFormularioAlumno(valoresNormalizados);
+    const nuevosErrores = await validarFormularioAlumno(
+      valoresNormalizados,
+      'modificar',
+    );
     if (Object.keys(nuevosErrores).length > 0) {
       setErrores(nuevosErrores);
       return;
@@ -95,7 +103,7 @@ export const FormularioModificarAlumno: React.FC<
     try {
       await onGuardar(valoresNormalizados);
     } catch {
-      // El componente padre muestra el errorEnvio
+      // El componente padre muestra el errorEnvio o AlertaReglaAlumno
     }
   };
 
@@ -121,6 +129,7 @@ export const FormularioModificarAlumno: React.FC<
       guardando={guardando}
       deshabilitarGuardar={!hayCambios}
       deshabilitarRestaurar={!hayCambios}
+      contraseniaOpcional={true}
       textoGuardar="Guardar"
       iconoGuardar={<SaveIcon size={18} />}
       onCampoChange={handleCampoChange}

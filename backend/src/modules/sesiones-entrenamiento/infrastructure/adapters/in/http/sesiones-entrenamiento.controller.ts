@@ -12,6 +12,11 @@ import { RegistrarAvanceSesionDto } from './dtos/registrar-avance-sesion.dto';
 import { RegistrarAvanceSesionCommand } from 'src/modules/sesiones-entrenamiento/application/use-cases/registrar-avance-sesion/registrar-avance-sesion.command';
 import { RegistrarAvanceSesionUseCase } from 'src/modules/sesiones-entrenamiento/application/use-cases/registrar-avance-sesion/registrar-avance-sesion.use-case';
 
+import { ConsultarHistorialAlumnoUseCase } from 'src/modules/sesiones-entrenamiento/application/use-cases/consultar-historial-alumno/consultar-historial-alumno.use-case';
+import { ConsultarHistorialAlumnoQuery } from 'src/modules/sesiones-entrenamiento/application/use-cases/consultar-historial-alumno/consultar-historial-alumno.query';
+import { ObtenerUltimoRegistroEjercicioUseCase } from 'src/modules/sesiones-entrenamiento/application/use-cases/obtener-ultimo-registro-ejercicio/obtener-ultimo-registro-ejercicio.use-case';
+import { ObtenerUltimoRegistroEjercicioQuery } from 'src/modules/sesiones-entrenamiento/application/use-cases/obtener-ultimo-registro-ejercicio/obtener-ultimo-registro-ejercicio.query';
+
 @Controller('sesiones-entrenamiento')
 export class SesionesController {
   constructor(
@@ -20,6 +25,8 @@ export class SesionesController {
     private readonly finalizarUseCase: FinalizarSesionUseCase,
     private readonly obtenerRecordPesoUseCase: ObtenerRecordsPesoUseCase,
     private readonly registrarAvanceSesionUseCase: RegistrarAvanceSesionUseCase,
+    private readonly consultarHistorialAlumnoUseCase: ConsultarHistorialAlumnoUseCase,
+    private readonly obtenerUltimoRegistroUseCase: ObtenerUltimoRegistroEjercicioUseCase,
   ) {}
 
   @Post()
@@ -38,6 +45,26 @@ export class SesionesController {
   async obtenerRecordPeso(@Param('alumnoId', ParseIntPipe) alumnoId: number){
     const query = new ObtenerRecordsPesoQuery(alumnoId);
     return this.obtenerRecordPesoUseCase.execute(query);
+  }
+
+  @Get('historial/:alumnoId/:planId')
+  async historialAlumno(
+    @Param('alumnoId', ParseIntPipe) alumnoId: number,
+    @Param('planId', ParseIntPipe) planId: number,
+  ) {
+    return this.consultarHistorialAlumnoUseCase.execute(
+      new ConsultarHistorialAlumnoQuery(alumnoId, planId),
+    );
+  }
+
+  @Get('peso-previo/:alumnoId/:ejercicioId')
+  async pesoPrevio(
+    @Param('alumnoId', ParseIntPipe) alumnoId: number,
+    @Param('ejercicioId', ParseIntPipe) ejercicioId: number,
+  ) {
+    return this.obtenerUltimoRegistroUseCase.execute(
+      new ObtenerUltimoRegistroEjercicioQuery(alumnoId, ejercicioId),
+    );
   }
 
   @Patch(':id/finalizar')

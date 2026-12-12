@@ -189,7 +189,9 @@ export default function VistaProfesor() {
         />
       )}
 
-      {activeTab === 'crear-plan' && <CrearPlanEntrenamientoPage />}
+      {activeTab === 'crear-plan' && (
+        <CrearPlanEntrenamientoPage onFinalizar={() => setActiveTab('dashboard')} />
+      )}
       {activeTab === 'consultar-plan' && <ConsultarPlanEntrenamiento />}
 
       {/* 2. CONSULTA DE EJERCICIOS */}

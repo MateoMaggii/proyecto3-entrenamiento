@@ -7,7 +7,8 @@ export interface PlanEntrenamientoRepository {
   buscarHistorialPorAlumno(alumnoId: number): Promise<PlanEntrenamiento[]>;
   findHistorialByAlumno(alumnoId: number): Promise<PlanEntrenamiento[]>;
   buscarPlanesActivosVencidos(fechaActual: Date): Promise<PlanEntrenamiento[]>;
-  buscarTodosActivos(): Promise<PlanEntrenamiento[]>; 
+  buscarTodosActivos(): Promise<PlanEntrenamiento[]>;
+  buscarTodosInactivos(): Promise<PlanEntrenamiento[]>;
 }
 
 export const PLAN_ENTRENAMIENTO_REPOSITORY = Symbol('PLAN_ENTRENAMIENTO_REPOSITORY');

@@ -1,4 +1,4 @@
-import { IsArray, IsEmail, IsEnum, IsNotEmpty, IsString } from 'class-validator';
+import { IsArray, IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { ObjetivoAlumno } from '../../../../../domain/enums/objetivo-alumno.enum';
 
 export class ModificarAlumnoDto {
@@ -22,9 +22,9 @@ export class ModificarAlumnoDto {
   @IsEmail()
   correo!: string;
 
-  @IsNotEmpty()
+  @IsOptional()
   @IsString()
-  contrasenia!: string;
+  contrasenia?: string;
 
   @IsArray()
   @IsEnum(ObjetivoAlumno, { each: true })

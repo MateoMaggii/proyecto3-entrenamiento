@@ -36,6 +36,8 @@ export class PlanConsultaAdapter implements PlanConsultaPort {
         repeticiones: p.repeticiones,
         rir: p.rir,
       })),
+      cardio: response.cardio,
+      estiramiento: response.estiramiento,
     };
   }
 }

@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { PLAN_ENTRENAMIENTO_REPOSITORY, type PlanEntrenamientoRepository } from '../../../domain/repositories/plan-entrenamiento.repository';
 import { InactivarPlanEntrenamientoCommand } from './inactivar-plan-entrenamiento.command';
-import { ValidacionDeNegocioException } from '../../../../../shared/domain/exceptions/validacion-de-negocio.exception';
+import { PlanNoEncontradoException } from '../../../domain/exceptions/plan-no-encontrado.exception'; //antes llamaba a ValidacionDeNegocioException, ahora llama bien el error que le corresponde.
 
 @Injectable()
 export class InactivarPlanEntrenamientoUseCase {
@@ -13,7 +13,7 @@ export class InactivarPlanEntrenamientoUseCase {
   async execute(command: InactivarPlanEntrenamientoCommand): Promise<void> {
     const plan = await this.repository.buscarPorId(command.id);
     if (!plan) {
-      throw new ValidacionDeNegocioException(`El plan con id ${command.id} no existe.`);
+      throw new PlanNoEncontradoException(command.id);
     }
 
     plan.inactivar();

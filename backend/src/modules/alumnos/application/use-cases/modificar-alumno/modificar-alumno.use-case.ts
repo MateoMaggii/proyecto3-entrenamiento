@@ -4,7 +4,7 @@ import { AlumnoUnicoValidator } from '../../validators/alumno-unico.validator';
 import { ModificarAlumnoCommand } from './modificar-alumno.command';
 import { AlumnoResponse } from '../../responses/alumno.response';
 import { Email } from '../../../domain/value-objects/email.vo';
-import { ValidacionDeNegocioException } from '../../../../../shared/domain/exceptions/validacion-de-negocio.exception';
+import { AlumnoNoEncontradoException } from '../../../domain/exceptions/alumno-no-encontrado.exception';
 
 @Injectable()
 export class ModificarAlumnoUseCase {
@@ -18,14 +18,15 @@ export class ModificarAlumnoUseCase {
     // 1. Traer la entidad (necesitamos el agregado para modificarlo)
     const alumno = await this.repository.buscarPorId(command.id);
     if (!alumno) {
-      throw new ValidacionDeNegocioException(`El alumno con id ${command.id} no existe.`);
+      throw new AlumnoNoEncontradoException(command.id);
     }
 
     // 2. Validar formato del correo
     const correoVo = Email.crear(command.correo);
 
-    // 3. Validar que el correo sea único (excluyendo el ID actual)
+    // 3. Validar que el correo y el DNI sean únicos (excluyendo el ID actual)
     await this.validator.validarCorreoUnicoParaModificar(command.id, correoVo.getValor());
+    await this.validator.validarDniUnicoParaModificar(command.id, command.dni.trim());
 
     // 4. Modificar el agregado
     alumno.modificar({

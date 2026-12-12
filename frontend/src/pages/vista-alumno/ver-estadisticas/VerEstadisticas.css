@@ -671,3 +671,40 @@
   padding: 20px;
 }
 
+
+.estadisticas__chips-bloque {
+  margin-top: 16px;
+}
+
+.estadisticas__chips-titulo {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: #6e8b7e;
+}
+
+.estadisticas__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.estadisticas__chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: #a0a0a0;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.estadisticas__chip--activo {
+  color: #00ff00;
+  border-color: #00ff00;
+  background: rgba(0, 255, 0, 0.08);
+}
+
+.estadisticas__grafico {
+  width: 100%;
+  height: auto;
+
+}

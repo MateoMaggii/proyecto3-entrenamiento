@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { planEntrenamientoApi } from '../services/planEntrenamientoApi';
-import type { PlanListado, PlanDetalle } from '../types/plan-entrenamiento.types';
+import type { Plan } from '../../../../../types/plan';
+
 
 export function useConsultarPlanes() {
-  const [planes, setPlanes] = useState<PlanListado[]>([]);
+  const [planes, setPlanes] = useState<Plan[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [estado, setEstado] = useState('');
-  const [detalle, setDetalle] = useState<PlanDetalle | null>(null);
+  const [detalle, setDetalle] = useState<Plan | null>(null);
 
   const cargar = useCallback(async () => {
     try {
@@ -26,7 +27,7 @@ export function useConsultarPlanes() {
 
   const verDetalle = async (id: string) => {
     try {
-      setDetalle(await planEntrenamientoApi.obtenerPorId(id));
+      setDetalle(await planEntrenamientoApi.obtenerPorId(Number(id)));
     } catch (err) {
       console.error(err);
     }

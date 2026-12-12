@@ -9,25 +9,39 @@ interface CampoContraseniaProps {
   error?: string;
   placeholder?: string;
   disabled?: boolean;
+  opcional?: boolean;
 }
 
 export const CampoContrasenia: React.FC<CampoContraseniaProps> = ({
-  label = 'Contraseña de acceso * (mínimo 6 caracteres)',
+  label,
   value,
   onChange,
   error,
-  placeholder = 'Contraseña para el alumno',
+  placeholder,
   disabled = false,
+  opcional = false,
 }) => {
   const [mostrar, setMostrar] = useState(false);
+
+  const labelFinal =
+    label ??
+    (opcional
+      ? 'Nueva contraseña (opcional, mínimo 6 caracteres)'
+      : 'Contraseña de acceso * (mínimo 6 caracteres)');
+
+  const placeholderFinal =
+    placeholder ??
+    (opcional
+      ? 'Dejá vacío para mantener la contraseña actual'
+      : 'Contraseña para el alumno');
 
   return (
     <div className="campo-contrasenia">
       <Input
-        label={label}
+        label={labelFinal}
         type={mostrar ? 'text' : 'password'}
         autoComplete="new-password"
-        placeholder={placeholder}
+        placeholder={placeholderFinal}
         value={value}
         maxLength={64}
         disabled={disabled}

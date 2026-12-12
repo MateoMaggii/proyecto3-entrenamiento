@@ -8,7 +8,7 @@ export class ModificarAlumnoCommand {
     public readonly dni: string,
     public readonly telefono: string,
     public readonly correo: string,
-    public readonly contrasenia: string,
+    public readonly contrasenia: string | undefined,
     public readonly objetivos: ObjetivoAlumno[],
   ) {}
 }

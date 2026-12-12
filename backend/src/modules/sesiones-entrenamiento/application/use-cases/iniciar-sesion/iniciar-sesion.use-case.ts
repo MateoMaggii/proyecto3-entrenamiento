@@ -54,8 +54,8 @@ export class IniciarSesionUseCase {
       rutinaNumero: rutina.numero,
       semana: plan!.semanaActual,
       fechaInicio: this.reloj.ahora(),
-      //ARREGLAR:luti
-      tieneCardio: rutina.items.some(i => i.tipo === TipoEjercicio.CORE),
+      tieneCardio: !!plan!.cardio,
+      tieneEstiramiento: !!plan!.estiramiento,
       ejercicios: ejerciciosSesion,
     });
 

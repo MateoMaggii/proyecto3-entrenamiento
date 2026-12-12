@@ -9,11 +9,14 @@ interface BadgeIdentificadorAlumnoProps {
 export const BadgeIdentificadorAlumno: React.FC<
   BadgeIdentificadorAlumnoProps
 > = ({ id, creadoEn }) => {
-  const fechaFormateada = new Date(creadoEn).toLocaleDateString('es-AR', {
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric',
-  });
+  const fecha = new Date(creadoEn);
+  const fechaFormateada = Number.isNaN(fecha.getTime())
+    ? null
+    : fecha.toLocaleDateString('es-AR', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+      });
 
   return (
     <div className="badge-id-alumno">
@@ -21,9 +24,11 @@ export const BadgeIdentificadorAlumno: React.FC<
       <Badge variante="exito" tamano="chico">
         #{id}
       </Badge>
-      <span className="badge-id-alumno__fecha">
-        Registrado el {fechaFormateada}
-      </span>
+      {fechaFormateada && (
+        <span className="badge-id-alumno__fecha">
+          Registrado el {fechaFormateada}
+        </span>
+      )}
     </div>
   );
 };

@@ -3,6 +3,7 @@ import { AlumnoParaAuthResponse, AlumnoResponse } from '../responses/alumno.resp
 export interface AlumnoFinder {
   buscarPorId(id: number): Promise<AlumnoResponse | null>;
   buscarPorCorreo(correo: string): Promise<AlumnoParaAuthResponse | null>;
+  buscarPorDni(dni: string): Promise<AlumnoResponse | null>;
   listarTodos(): Promise<AlumnoResponse[]>;
   buscarPorNombre(termino: string): Promise<AlumnoResponse[]>;
 }

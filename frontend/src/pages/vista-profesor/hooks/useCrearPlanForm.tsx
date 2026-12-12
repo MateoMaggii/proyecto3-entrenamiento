@@ -1,9 +1,15 @@
-import { useMemo, useState } from "react";
-import type { Pausa, PlanFormErrores, PlanFormState } from "../../../types/planForm";
-import type { Alumno } from "../gestionar-alumno/components-comunes/types";
+import { useState, useMemo } from "react";
+import { usePlanes } from "../../../context/PlanContext";
+import { useReglaDeNegocio } from "../../../hooks/useReglaDeNegocio";
 
+import type { Plan } from "../../../types/plan";
+import type { PlanFormState, Pausa, PlanFormErrores, RutinasPlan } from "../../../types/planForm";
+import { armarPayloadPlan } from "../../../utils/armarPayloadPlan";
+import { obtenerMensajeError } from "../../../utils/obtenerMensajeError";
+import type { AlumnoResumen } from "../gestionar-alumno/components-comunes/types";
+import { validarForm, validarRutinas } from "../gestionar-plan-entrenamiento/crear-plan-entrenamiento/validations/planSchema";
 
-const DIAS_PLAN = 28; // el plan dura 4 semanas
+const DIAS_PLAN = 28; // el backend calcula el período real; esto es solo referencial
 
 const sumarDias = (iso: string, dias: number) => {
   const f = new Date(`${iso}T00:00:00`);
@@ -15,57 +21,85 @@ const sumarDias = (iso: string, dias: number) => {
 
 const ESTADO_INICIAL: PlanFormState = {
   alumnoId: null,
+  nombre: "",
   fechaInicio: "",
-  fechaFin: "",
-  microPausa: { min: 1, seg: 30 },
-  macroPausa: { min: 3, seg: 0 },
+  microPausa: { minutos: 1, segundos: 30 },
+  macroPausa: { minutos: 3, segundos: 0 },
+  incluyeCardio:false,
+  incluyeEstiramiento:false,
 };
 
 export function useCrearPlanForm() {
-  const [form, setForm] = useState<PlanFormState>(ESTADO_INICIAL);
-  const [alumno, setAlumno] = useState<Alumno | null>(null);
-  const [mostrarErrores, setMostrarErrores] = useState(false);
+  const { crearPlan } = usePlanes();
+  const { regla, manejar, limpiar } = useReglaDeNegocio();
 
-  const seleccionarAlumno = (a: Alumno | null) => {
+  const [form, setForm] = useState<PlanFormState>(ESTADO_INICIAL);
+  const [alumno, setAlumno] = useState<AlumnoResumen | null>(null);
+  const [mostrarErrores, setMostrarErrores] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+  const [errorGeneral, setErrorGeneral] = useState<string | null>(null);
+  const [planCreado, setPlanCreado] = useState<Plan | null>(null);
+
+  const fechaFin = form.fechaInicio ? sumarDias(form.fechaInicio, DIAS_PLAN) : "";
+
+  const seleccionarAlumno = (a: AlumnoResumen | null) => {
     setAlumno(a);
-    setForm((p:any) => ({ ...p, alumnoId: a ? Number(a.id) : null }));
+    setForm((p) => ({ ...p, alumnoId: a ? a.id : null }));
   };
 
-  // Al elegir inicio, sugiere fin = inicio + 4 semanas (editable)
-  const cambiarFechaInicio = (iso: string) =>
-    setForm((p) => ({
-      ...p,
-      fechaInicio: iso,
-      fechaFin: iso ? sumarDias(iso, DIAS_PLAN) : p.fechaFin,
-    }));
+  const cambiarNombre = (nombre: string) => setForm((p) => ({ ...p, nombre }));
+  const cambiarFechaInicio = (iso: string) => setForm((p) => ({ ...p, fechaInicio: iso }));
+  const cambiarMicroPausa = (v: Pausa) => setForm((p) => ({ ...p, microPausa: v }));
+  const cambiarMacroPausa = (v: Pausa) => setForm((p) => ({ ...p, macroPausa: v }));
 
-  const cambiarFechaFin = (iso: string) => setForm((p:any) => ({ ...p, fechaFin: iso }));
-  const cambiarMicroPausa = (v: Pausa) => setForm((p:any) => ({ ...p, microPausa: v }));
-  const cambiarMacroPausa = (v: Pausa) => setForm((p:any) => ({ ...p, macroPausa: v }));
+    const cambiarIncluyeCardio = (v: boolean) => setForm((p) => ({ ...p, incluyeCardio: v }));
+  const cambiarIncluyeEstiramiento = (v: boolean) =>
+    setForm((p) => ({ ...p, incluyeEstiramiento: v }));
 
-  const errores = useMemo<PlanFormErrores>(() => {
-    const e: PlanFormErrores = {};
-    if (!form.alumnoId) e.alumno = "Seleccioná un alumno.";
-    if (!form.fechaInicio) e.fechaInicio = "Elegí la fecha de inicio.";
-    if (!form.fechaFin) e.fechaFin = "Elegí la fecha de fin.";
-    else if (form.fechaInicio && form.fechaFin < form.fechaInicio)
-      e.fechaFin = "La fecha de fin no puede ser anterior al inicio.";
-    if (form.microPausa.min * 60 + form.microPausa.seg <= 0) e.microPausa = "Ingresá una pausa mayor a 0.";
-    if (form.macroPausa.min * 60 + form.macroPausa.seg <= 0) e.macroPausa = "Ingresá una pausa mayor a 0.";
-    return e;
-  }, [form]);
-
+  // Validación del formulario con yup (ver schemas/planSchema.ts)
+  const errores = useMemo<PlanFormErrores>(() => validarForm(form), [form]);
   const esValido = Object.keys(errores).length === 0;
 
-  const guardar = async () => {
+  // Mensaje único que consume AlertasCrearPlan: regla de dominio o error general
+  const errorNegocio: string | null = regla
+    ? obtenerMensajeError(regla)
+    : errorGeneral;
+
+  // Las reglas de negocio finas (mínimos de core y fuerza, alumno sin plan activo)
+  // las valida el backend.
+  const guardar = async (rutinas: RutinasPlan) => {
     setMostrarErrores(true);
     if (!esValido) return;
-    // TODO backend: await PlanService.crear({ ...form, rutinas })
+
+    const errorRutinas = validarRutinas(rutinas);
+    if (errorRutinas) {
+      limpiar();
+      setErrorGeneral(errorRutinas);
+      return;
+    }
+
+    try {
+      setGuardando(true);
+      setErrorGeneral(null);
+      limpiar();
+      setPlanCreado(await crearPlan(armarPayloadPlan(form, rutinas)));
+    } catch (err) {
+      if (manejar(err)) return; // regla de dominio -> se muestra vía `regla`
+      setErrorGeneral(obtenerMensajeError(err)); // validación u otro error
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  const cerrarError = () => {
+    limpiar();
+    setErrorGeneral(null);
   };
 
   return {
-    form, alumno, errores: mostrarErrores ? errores : {},
-    seleccionarAlumno, cambiarFechaInicio, cambiarFechaFin,
-    cambiarMicroPausa, cambiarMacroPausa, guardar,
+    form, fechaFin, alumno, guardando, planCreado, errorNegocio,
+    errores: mostrarErrores ? errores : {},
+    seleccionarAlumno, cambiarNombre, cambiarFechaInicio,
+    cambiarMicroPausa, cambiarMacroPausa, guardar, cerrarError, cambiarIncluyeCardio, cambiarIncluyeEstiramiento,
   };
 }

@@ -8,6 +8,7 @@ export function mapearSesionAHistorial(sesion: SesionEntrenamiento): ItemHistori
   const fin = sesion.getFechaFin() ?? inicio;
   const duracionMinutos = Math.max(1, Math.round(Math.max(0, fin.getTime() - inicio.getTime()) / 60000));
   const cardioCompletado = sesion.isBloqueCardioCompletado();
+  const estiramientoCompletado = sesion.isBloqueEstiramientoCompletado();
 
 const ejercicios: EjercicioHistorialItemResponse[] = sesion.getEjercicios().map((ejercicio) => {
   const series = ejercicio.getSeries();
@@ -45,7 +46,7 @@ const ejercicios: EjercicioHistorialItemResponse[] = sesion.getEjercicios().map(
     // Los contadores incluyen solo core y fuerza; calentamiento, cardio y estiramiento van en `bloques` (CP-6A-8)
     totalEjercicios: ejercicios.length,
     totalEjerciciosCompletados: ejercicios.filter((ejercicio) => ejercicio.completado).length,
-    // Calentamiento es obligatorio; cardio (null si el plan no lo tiene) y estiramiento son opcionales
+    // Calentamiento es obligatorio; cardio y estiramiento son opcionales (null si el plan no los tiene)
     bloques: {
       calentamiento: {
         nombre: 'Calentamiento y Movilidad Articular',
@@ -55,10 +56,10 @@ const ejercicios: EjercicioHistorialItemResponse[] = sesion.getEjercicios().map(
         cardioCompletado !== null
           ? { nombre: 'Bloque de Cardio', completado: cardioCompletado }
           : null,
-      estiramiento: {
-        nombre: 'Estiramiento y Vuelta a la Calma',
-        completado: sesion.isBloqueEstiramientoCompletado(),
-      },
+      estiramiento:
+        estiramientoCompletado !== null
+          ? { nombre: 'Estiramiento y Vuelta a la Calma', completado: estiramientoCompletado }
+          : null,
     },
     ejercicios,
   };

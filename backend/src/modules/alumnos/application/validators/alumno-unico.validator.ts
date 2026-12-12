@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ALUMNO_FINDER, type AlumnoFinder } from '../finders/alumno.finder';
-import { ValidacionDeNegocioException } from '../../../../shared/domain/exceptions/validacion-de-negocio.exception';
+import { CorreoAlumnoDuplicadoException } from '../../domain/exceptions/correo-alumno-duplicado.exception';
+import { DniAlumnoDuplicadoException } from '../../domain/exceptions/dni-alumno-duplicado.exception';
 
 @Injectable()
 export class AlumnoUnicoValidator {
@@ -12,7 +13,7 @@ export class AlumnoUnicoValidator {
   async validarCorreoUnico(correo: string): Promise<void> {
     const existente = await this.finder.buscarPorCorreo(correo);
     if (existente) {
-      throw new ValidacionDeNegocioException(`El correo ${correo} ya está registrado.`);
+      throw new CorreoAlumnoDuplicadoException(correo);
     }
   }
 
@@ -20,7 +21,21 @@ export class AlumnoUnicoValidator {
     const existente = await this.finder.buscarPorCorreo(correo);
     // Si existe, pero es de OTRO alumno, lanzamos error.
     if (existente && existente.id !== idActual) {
-      throw new ValidacionDeNegocioException(`El correo ${correo} ya está registrado por otro alumno.`);
+      throw new CorreoAlumnoDuplicadoException(correo);
+    }
+  }
+
+  async validarDniUnico(dni: string): Promise<void> {
+    const existente = await this.finder.buscarPorDni(dni);
+    if (existente) {
+      throw new DniAlumnoDuplicadoException(dni);
+    }
+  }
+
+  async validarDniUnicoParaModificar(idActual: number, dni: string): Promise<void> {
+    const existente = await this.finder.buscarPorDni(dni);
+    if (existente && existente.id !== idActual) {
+      throw new DniAlumnoDuplicadoException(dni);
     }
   }
 }

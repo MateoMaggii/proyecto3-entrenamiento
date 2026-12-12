@@ -1,58 +1,45 @@
+import { ValidationError } from 'yup';
+import {
+  alumnoCrearSchema,
+  alumnoModificarSchema,
+} from '../validations/alumnoSchema';
 import type {
   Alumno,
   AlumnoFormValues,
   ErroresFormularioAlumno,
 } from './types';
 
-const REGEX_DNI = /^\d{7,8}$/;
-const REGEX_TELEFONO = /^[\d\s+\-()]{7,20}$/;
-const REGEX_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-export function validarFormularioAlumno(
+export async function validarFormularioAlumno(
   valores: AlumnoFormValues,
-): ErroresFormularioAlumno {
-  const errores: ErroresFormularioAlumno = {};
+  modo: 'crear' | 'modificar' = 'crear',
+): Promise<ErroresFormularioAlumno> {
+  const esquema = modo === 'crear' ? alumnoCrearSchema : alumnoModificarSchema;
 
-  if (!valores.nombre.trim()) {
-    errores.nombre = 'El nombre es obligatorio.';
+  try {
+    await esquema.validate(valores, { abortEarly: false });
+    return {};
+  } catch (err) {
+    if (err instanceof ValidationError) {
+      const errores: ErroresFormularioAlumno = {};
+
+      for (const issue of err.inner) {
+        if (!issue.path) continue;
+        const campo = issue.path as keyof ErroresFormularioAlumno;
+        if (!errores[campo]) {
+          errores[campo] = issue.message;
+        }
+      }
+
+      if (Object.keys(errores).length === 0 && err.path) {
+        const campo = err.path as keyof ErroresFormularioAlumno;
+        errores[campo] = err.message;
+      }
+
+      return errores;
+    }
+
+    throw err;
   }
-
-  if (!valores.apellido.trim()) {
-    errores.apellido = 'El apellido es obligatorio.';
-  }
-
-  const dniLimpio = valores.dni.trim();
-  if (!dniLimpio) {
-    errores.dni = 'El DNI es obligatorio.';
-  } else if (!REGEX_DNI.test(dniLimpio)) {
-    errores.dni = 'El DNI debe tener 7 u 8 dígitos numéricos.';
-  }
-
-  const telefonoLimpio = valores.telefono.trim();
-  if (!telefonoLimpio) {
-    errores.telefono = 'El teléfono es obligatorio.';
-  } else if (!REGEX_TELEFONO.test(telefonoLimpio)) {
-    errores.telefono = 'Ingresá un número de teléfono válido.';
-  }
-
-  const correoLimpio = valores.correo.trim();
-  if (!correoLimpio) {
-    errores.correo = 'El correo electrónico es obligatorio.';
-  } else if (!REGEX_CORREO.test(correoLimpio)) {
-    errores.correo = 'Ingresá un correo electrónico válido.';
-  }
-
-  if (!valores.contrasenia) {
-    errores.contrasenia = 'La contraseña es obligatoria.';
-  } else if (valores.contrasenia.length < 6) {
-    errores.contrasenia = 'La contraseña debe tener al menos 6 caracteres.';
-  }
-
-  if (valores.objetivos.length === 0) {
-    errores.objetivos = 'Seleccioná al menos un objetivo.';
-  }
-
-  return errores;
 }
 
 export function hayCambiosEnAlumno(

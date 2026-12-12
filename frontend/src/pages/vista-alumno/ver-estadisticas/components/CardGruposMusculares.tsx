@@ -1,77 +1,44 @@
-// CardGruposMusculares.tsx
-import type { GrupoMuscularPorcentaje } from "../types/estadisticas.types";
+import type { GruposTrabajados } from "../../../../types/evolucion";
+import CardEstadistica from "./CardEstadistica";
+import FilaGrupoMuscular from "./FilaGrupoMuscular";
 
-interface CardGruposMuscularesProps {
-  grupos: GrupoMuscularPorcentaje[];
+
+interface Props {
+  grupos: GruposTrabajados;
 }
 
 const IconoMusculo = () => (
-  <svg
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M6 4v16" />
-    <path d="M18 4v16" />
-    <path d="M2 7v10" />
-    <path d="M22 7v10" />
-    <path d="M6 12h12" />
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M6 4v16" /><path d="M18 4v16" /><path d="M2 7v10" /><path d="M22 7v10" /><path d="M6 12h12" />
   </svg>
 );
 
-export default function CardGruposMusculares({
-  grupos,
-}: CardGruposMuscularesProps) {
+export default function CardGruposMusculares({ grupos }: Props) {
+  const sinSesiones = grupos.trabajados.length === 0;
+
   return (
-    <article className="estadisticas__card">
-      <div className="estadisticas__card-header">
-        <div className="estadisticas__card-icono">
-          <IconoMusculo />
-        </div>
-        <div>
-          <h2 className="estadisticas__card-titulo">
-            GRUPOS MUSCULARES TRABAJADOS
-          </h2>
-          <p className="estadisticas__card-subtitulo">
-            Distribución según los ejercicios de las sesiones finalizadas
-          </p>
-        </div>
-      </div>
-
-      <div className="estadisticas__grupos-lista">
-        {grupos.map((item) => (
-          <div key={item.grupo} className="estadisticas__grupo-item">
-            <div className="estadisticas__grupo-info">
-              <span className="estadisticas__grupo-nombre">{item.grupo}</span>
-              <span className="estadisticas__grupo-porcentaje">
-                {item.porcentaje}%
-              </span>
-            </div>
-
-            <div
-              className="estadisticas__barra-fondo"
-              role="progressbar"
-              aria-valuenow={item.porcentaje}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div
-                className="estadisticas__barra-relleno estadisticas__barra-relleno--musculo"
-                style={{ width: `${item.porcentaje}%` }}
-              />
-            </div>
-
-           
+    <CardEstadistica
+      icono={<IconoMusculo />}
+      titulo="GRUPOS MUSCULARES TRABAJADOS"
+      subtitulo="Distribución del trabajo según los ejercicios de tus sesiones finalizadas"
+    >
+      {sinSesiones ? (
+        <p className="estadisticas__sin-registros">
+          Todavía no finalizaste sesiones con cargas registradas.
+        </p>
+      ) : (
+        <>
+          <div className="estadisticas__grupos-lista">
+            {grupos.distribucion.map((item:any) => (
+              <FilaGrupoMuscular key={item.grupo} grupo={item.grupo} porcentaje={item.porcentaje} />
+            ))}
           </div>
-        ))}
-      </div>
-    </article>
+          <p className="estadisticas__card-subtitulo">
+            Cubriste el {Math.round(grupos.porcentaje)}% de los grupos musculares de tu plan.
+          </p>
+        </>
+      )}
+    </CardEstadistica>
   );
 }
-

@@ -41,6 +41,9 @@ import { SesionesEntrenamientoModule } from 'src/modules/sesiones-entrenamiento/
 import { InactivarPlanesVencidosUseCase } from '../application/use-cases/inactivar-planes-vencidos/inactivar-planes-vencidos.use-case';
 import { InactivarPlanesCron } from './cron/inactivar-planes.cron';
 import { ObtenerAlumnosConPlanUseCase } from '../application/use-cases/obtener-alumnos-con-plan/obtener-alumnos-con-plan.use-case';
+import { ObtenerPlanesInactivosUseCase } from '../application/use-cases/obtener-planes-inactivos/obtener-planes-inactivos.use-case';
+import { obtenerPlanesActivosUseCase } from '../application/use-cases/obtener-planes-activos/obtener-planes-activos.use-case';
+import { ListarTodosPlanesUseCase } from '../application/use-cases/listar-todos-planes/listar-todos-planes.use-case';
 
 @Module({
   imports: [
@@ -73,7 +76,10 @@ import { ObtenerAlumnosConPlanUseCase } from '../application/use-cases/obtener-a
     VerificarEjercicioEnRutinaActivaUseCase,
     InactivarPlanesVencidosUseCase,
     InactivarPlanesCron,
-    ObtenerAlumnosConPlanUseCase, 
+    ObtenerAlumnosConPlanUseCase,
+    ObtenerPlanesInactivosUseCase,
+    obtenerPlanesActivosUseCase,
+    ListarTodosPlanesUseCase
   ],
   exports: [
     ObtenerPlanActivoUseCase, // Para sesiones y seguimiento

@@ -25,6 +25,7 @@ interface FormularioAlumnoProps {
   errorEnvio?: string | null;
   guardando?: boolean;
   deshabilitarGuardar?: boolean;
+  contraseniaOpcional?: boolean;
   textoGuardar?: string;
   iconoGuardar?: ReactNode;
   textoCancelar?: string;
@@ -51,6 +52,7 @@ export const FormularioAlumno: React.FC<FormularioAlumnoProps> = ({
   errorEnvio,
   guardando = false,
   deshabilitarGuardar = false,
+  contraseniaOpcional = false,
   textoGuardar = 'Guardar',
   iconoGuardar,
   textoCancelar = 'Cancelar',
@@ -98,6 +100,7 @@ export const FormularioAlumno: React.FC<FormularioAlumnoProps> = ({
         contrasenia={valores.contrasenia}
         errores={errores}
         disabled={guardando}
+        contraseniaOpcional={contraseniaOpcional}
         onCampoChange={onCampoChange}
       />
 

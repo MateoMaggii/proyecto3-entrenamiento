@@ -3,6 +3,7 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsBoolean,
   IsDateString,
   IsInt,
   IsNotEmpty,
@@ -19,10 +20,6 @@ export class CrearPlanEntrenamientoDto {
   @IsInt({ message: 'El alumnoId debe ser un número entero.' })
   @Min(1, { message: 'El alumnoId debe ser mayor a 0.' })
   alumnoId!: number;
-
-  @IsInt({ message: 'El objetivoId debe ser un número entero.' })
-  @Min(1, { message: 'El objetivoId debe ser mayor a 0.' })
-  objetivoId!: number;
 
   @IsString({ message: 'El nombre debe ser texto.' })
   @IsNotEmpty({ message: 'El nombre es obligatorio.' })
@@ -51,12 +48,11 @@ export class CrearPlanEntrenamientoDto {
   @Type(() => CrearRutinaDto)
   rutinas!: CrearRutinaDto[];
 
-  @IsString({ message: 'El calentamiento debe ser texto.' })
-  calentamiento!: string;
+  @IsNotEmpty()
+  @IsBoolean({ message: 'Debe indicar si incluye cardio.' })
+  incluyeCardio!: boolean;
 
-  @IsString({ message: 'El estiramiento debe ser texto.' })
-  estiramiento!: string;
-
-  @IsString({ message: 'El cardio debe ser texto.' })
-  cardio!: string;
+  @IsNotEmpty()
+  @IsBoolean({ message: 'Debe indicar si incluye estiramiento.' })
+  incluyeEstiramiento!: boolean;
 }

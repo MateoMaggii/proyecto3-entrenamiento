@@ -35,6 +35,7 @@ export class PlanConsultaAdapter implements PlanConsultaPort {
         id: r.id,
         items: r.items.map(i => ({
           ejercicioId: i.ejercicioId,
+          tipo: i.tipo,
           gruposMusculares: gruposMap.get(i.ejercicioId) ?? [], // 👈 Acá ya viajan los músculos reales
         })),
       })),
