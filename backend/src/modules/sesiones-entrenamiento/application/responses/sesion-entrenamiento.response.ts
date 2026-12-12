@@ -22,5 +22,8 @@ export class SesionResponse {
     public readonly fechaInicio: Date,
     public readonly fechaFin: Date | null,
     public readonly ejercicios: EjercicioSesionResponse[],
+    public readonly bloqueCalentamientoCompletado: boolean,
+    public readonly bloqueCardioCompletado: boolean | null,
+    public readonly bloqueEstiramientoCompletado: boolean,
   ) {}
 }

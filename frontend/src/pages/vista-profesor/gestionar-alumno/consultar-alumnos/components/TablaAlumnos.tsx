@@ -1,9 +1,9 @@
-import type { AlumnoListado } from '../../components-comunes/types';
+import type { Alumno } from '../../components-comunes/types';
 import { TablaConsulta } from '../../../consulta-comun/TablaConsulta';
 import { FilaAlumno } from './FilaAlumno';
 
 interface Props {
-  alumnos: AlumnoListado[];
+  alumnos: Alumno[];
   onVerPerfil: (id: string) => void;
 }
 

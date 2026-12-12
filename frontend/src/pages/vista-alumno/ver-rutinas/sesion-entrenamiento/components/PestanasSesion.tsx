@@ -16,6 +16,7 @@ interface PestanasSesionProps {
   fuerzaCompletados: number;
   fuerzaTotal: number;
   cardioCompletado?: boolean;
+  mostrarCardio: boolean;
   estiramientoCompletado?: boolean;
 }
 
@@ -28,6 +29,7 @@ export default function PestanasSesion({
   fuerzaCompletados,
   fuerzaTotal,
   cardioCompletado = false,
+  mostrarCardio,
   estiramientoCompletado = false,
 }: PestanasSesionProps) {
   const activeBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -83,10 +85,11 @@ export default function PestanasSesion({
     },
   ];
 
+  const tabsVisibles = tabs.filter((tab) => tab.id !== "cardio" || mostrarCardio);
   return (
     <nav className="sesion__tabs-nav" aria-label="Secciones del entrenamiento">
       <div className="sesion__tabs-scroll">
-        {tabs.map((tab, index) => {
+        {tabsVisibles.map((tab, index) => {
           const esActiva = tabActiva === tab.id;
           const estaCompleto =
             tab.conteo &&
@@ -116,7 +119,7 @@ export default function PestanasSesion({
                   </span>
                 )}
               </button>
-              {index < tabs.length - 1 && (
+              {index < tabsVisibles.length - 1 && (
                 <span className="sesion__tab-separador" aria-hidden="true">
                   |
                 </span>

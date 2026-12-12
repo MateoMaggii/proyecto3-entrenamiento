@@ -29,6 +29,9 @@ import { ConsultarPesoPrevioEjercicioUseCase } from '../application/use-cases/co
 import { ObtenerHistorialPesosUseCase } from '../application/use-cases/obtener-historial-pesos/obtener-historial-pesos.use-case';
 import { ContarSesionesPorRutinaUseCase } from '../application/use-cases/contar-sesiones-por-rutina/contar-sesiones-por-rutina.use-case';
 
+import { ConsultarHistorialAlumnoUseCase } from '../application/use-cases/consultar-historial-alumno/consultar-historial-alumno.use-case';
+import { ObtenerUltimoRegistroEjercicioUseCase } from '../application/use-cases/obtener-ultimo-registro-ejercicio/obtener-ultimo-registro-ejercicio.use-case';
+
 @Module({
   imports: [
     TypeOrmModule.forFeature([SesionOrmEntity, EjercicioSesionOrmEntity, SerieEjercicioOrmEntity]),
@@ -55,7 +58,8 @@ import { ContarSesionesPorRutinaUseCase } from '../application/use-cases/contar-
     ConsultarHistorialSesionesPlanUseCase,
     ConsultarPesoPrevioEjercicioUseCase,
     ContarSesionesPorRutinaUseCase, 
-    
+    ConsultarHistorialAlumnoUseCase,
+    ObtenerUltimoRegistroEjercicioUseCase,  
     
     // Consulta para Seguimiento 
     ObtenerRecordsPesoUseCase,

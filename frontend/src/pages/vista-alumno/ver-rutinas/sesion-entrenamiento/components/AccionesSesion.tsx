@@ -1,6 +1,7 @@
 // Botones del final de la sesión: finalizar, guardar avance y cancelar, con los mensajes de estado
 import { Button } from "../../../../../components/Button/Button";
 import { CheckIcon } from "../../../../../components/Icons";
+import { BusinessRuleAlert } from "../../../../../components/BusinessRuleAlert/businessRuleAlert";
 
 export type EstadoGuardado = "inactivo" | "guardando" | "guardado" | "error";
 
@@ -34,10 +35,13 @@ export default function AccionesSesion({
   return (
     <div className="sesion__acciones">
       {!puedeFinalizar && (
-        <p className="sesion__mensaje-requisito">
-          Para finalizar falta completar: {pendientes.join(", ")}. Cardio y Estiramiento son opcionales.
-        </p>
+        <BusinessRuleAlert
+          variante="informacion"
+          titulo="Para finalizar falta completar"
+          mensaje={`${pendientes.join(", ")}. Cardio y Estiramiento son opcionales.`}
+        />
       )}
+
 
       <Button
         variante="confirmar"

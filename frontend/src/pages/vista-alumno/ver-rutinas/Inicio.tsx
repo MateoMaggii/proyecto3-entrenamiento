@@ -6,6 +6,7 @@ import { EmptyState } from "../../../components/EmptyState/EmptyState";
 import { ErrorMessage } from "../../../components/ErrorMessage/ErrorMessage";
 import { LoadingSpinner } from "../../../components/LoadingSpinner/LoadingSpinner";
 import { usePlanes } from "../../../context/PlanContext";
+import { useAuth } from "../../../context/AuthContext";
 
 interface InicioProps {
   nombre?: string;
@@ -14,15 +15,16 @@ interface InicioProps {
 const formatearFecha = (iso?: string) =>
   iso ? new Date(iso).toLocaleDateString("es-AR", { timeZone: "UTC" }) : "-";
 
-const ALUMNO_ID = 2; // temporal, después sale de la sesión
+
 
 export default function InicioAlumno({ nombre = "Mateo" }: InicioProps) {
   const navigate = useNavigate();
+  const { usuario } = useAuth();
   const { planActivo, cargando, error, cargarPlanActivo } = usePlanes();
 
   useEffect(() => {
-    cargarPlanActivo(ALUMNO_ID);
-  }, []);
+    if (usuario) cargarPlanActivo(usuario.id);
+  }, [usuario]);
 
   if (cargando) return <LoadingSpinner mensaje="Cargando plan activo..." />;
 
@@ -30,7 +32,7 @@ export default function InicioAlumno({ nombre = "Mateo" }: InicioProps) {
     return (
       <ErrorMessage
         mensaje={error}
-        onReintentar={() => cargarPlanActivo(ALUMNO_ID)}
+        onReintentar={() => usuario && cargarPlanActivo(usuario.id)}
       />
     );
 
@@ -42,7 +44,7 @@ export default function InicioAlumno({ nombre = "Mateo" }: InicioProps) {
         <header>
           <div className="inicio__encabezado">
             <IconoPesa size={28} />
-            <h1 className="inicio__titulo">¡Bienvenido {nombre}!</h1>
+            <h1 className="inicio__titulo">¡Bienvenido {usuario?.nombre}!</h1>
           </div>
           <p className="inicio__subtitulo">
             Encontrá tu plan de entrenamiento activo y seguí tus rutinas.

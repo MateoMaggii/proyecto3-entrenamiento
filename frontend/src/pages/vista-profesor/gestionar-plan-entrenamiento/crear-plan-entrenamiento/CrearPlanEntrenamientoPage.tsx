@@ -14,6 +14,7 @@ import ProgresionSemanalCard from "./components/ProgresionSemanalCard";
 import SeleccionAlumnoCard from "./components/SeleccionAlumnoCard";
 import "./crear-plan.css";
 import "./plan-config.css";
+import BloquesPlanCard from "./components/BloquesPlanCard";
 
 interface Props {
   onFinalizar: () => void; // volver al dashboard
@@ -61,6 +62,15 @@ export function CrearPlanEntrenamientoPage({ onFinalizar }: Props) {
         />
       </section>
 
+      <section className="plan-config plan-config--abajo">
+          <BloquesPlanCard
+        incluyeCardio={plan.form.incluyeCardio}
+        incluyeEstiramiento={plan.form.incluyeEstiramiento}
+        onCambiarCardio={plan.cambiarIncluyeCardio}
+        onCambiarEstiramiento={plan.cambiarIncluyeEstiramiento}
+      />
+      </section>
+
       <main className="plan-body">
         <LibreriaEjerciciosPanel
           ejercicios={libreria.ejercicios}
@@ -79,6 +89,7 @@ export function CrearPlanEntrenamientoPage({ onFinalizar }: Props) {
 
       <section className="plan-config plan-config--abajo">
         <ProgresionSemanalCard />
+      
       </section>
 
       <BotoneraPlan

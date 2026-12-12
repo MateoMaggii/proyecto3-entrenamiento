@@ -6,6 +6,7 @@ import BadgePR from "./BadgePR";
 import VariacionPesos from "./VariacionPesos";
 import type { EvolucionEjercicio } from "../../../../types/evolucion";
 import type { Rutina } from "../../../../types/plan";
+import GraficoEvolucion from "./GraficoEvolucion";
 
 interface Props {
   rutinas: Rutina[];
@@ -48,6 +49,7 @@ export default function CardEvolucionPesos({ rutinas, pesos }: Props) {
             fecha={filtros.evolucionActiva.fechaPR}
             nombreEjercicio={filtros.evolucionActiva.nombreEjercicio}
           />
+          <GraficoEvolucion puntos={filtros.evolucionActiva.historial} />
           <VariacionPesos evolucion={filtros.evolucionActiva} />
         </div>
       ) : (

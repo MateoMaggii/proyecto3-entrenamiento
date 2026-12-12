@@ -5,15 +5,19 @@ import { ErrorMessage } from "../../../../components/ErrorMessage/ErrorMessage";
 import { useCargaSesion } from "./hooks/useCargaSesion";
 import SesionEnCurso from "./SesionEnCurso";
 import "./SesionEntrenamiento.css";
+import { BusinessRuleAlert } from "../../../../components/BusinessRuleAlert/businessRuleAlert";
+import { Button } from "../../../../components/Button/Button";
+import { useAuth } from "../../../../context/AuthContext";
 
-const ALUMNO_ID = 1;
+
 
 // Carga la sesión y, cuando está lista, muestra la sesión en curso
 export default function SesionEntrenamiento() {
   const navigate = useNavigate();
   const { id: planId, idRutina } = useParams<{ id: string; idRutina: string }>();
+  const { usuario } = useAuth();
   const { cargando, datos, error, mensajeError, rutinaEnCurso, reintentar } =
-    useCargaSesion(idRutina, ALUMNO_ID);
+    useCargaSesion(idRutina, usuario!.id);
 
   const irADetalle = () => navigate(`/planes/${planId || 1}/rutinas/${idRutina}`);
   const irARutinas = () => navigate(`/planes/${planId || 1}/rutinas`);
@@ -25,7 +29,6 @@ export default function SesionEntrenamiento() {
       <SesionEnCurso
         key={datos.sesionId}
         datos={datos}
-        alumnoId={ALUMNO_ID}
         onIrADetalle={irADetalle}
         onIrARutinas={irARutinas}
       />
@@ -39,12 +42,23 @@ export default function SesionEntrenamiento() {
 
         {cargando && <LoadingSpinner mensaje="Cargando sesión de entrenamiento..." />}
 
-        {error && (
+        {error && rutinaEnCurso && (
+          <BusinessRuleAlert
+            titulo="Tenés otra sesión en curso"
+            mensaje={
+              <>
+                <p>{mensajeError}</p>
+                <Button onClick={continuarSesionEnCurso}>Continuar sesión en curso</Button>
+              </>
+            }
+          />
+        )}
+
+        {error && !rutinaEnCurso && (
           <ErrorMessage
-            titulo={rutinaEnCurso ? "Tenés otra sesión en curso" : "No se pudo iniciar la sesión"}
+            titulo="No se pudo iniciar la sesión"
             mensaje={mensajeError ?? "Revisá tu conexión e intentá de nuevo."}
-            onReintentar={rutinaEnCurso ? continuarSesionEnCurso : reintentar}
-            textoReintentar={rutinaEnCurso ? "Continuar sesión en curso" : "Reintentar"}
+            onReintentar={reintentar}
           />
         )}
       </div>

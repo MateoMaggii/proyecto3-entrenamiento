@@ -12,8 +12,9 @@ import "./VerEstadisticas.css";
 import { useEvolucion } from "../../../context/EvolucionContext";
 import { usePlanes } from "../../../context/PlanContext";
 import { EmptyState } from "../../../components/EmptyState/EmptyState";
+import { useAuth } from "../../../context/AuthContext";
 
-const ALUMNO_ID = 2; // temporal, después sale de la sesión
+
 
 const IconoGrafico = () => (
   <svg className="estadisticas__icono-pantalla" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -26,20 +27,24 @@ const IconoGrafico = () => (
 
 export default function VerEstadisticas() {
   const navigate = useNavigate();
+  const { usuario } = useAuth();
   const plan = usePlanes();
   const evolucion = useEvolucion();
+  
 
   useEffect(() => {
-    if (!plan.planActivo) plan.cargarPlanActivo(ALUMNO_ID);
-    evolucion.cargarEvolucion(ALUMNO_ID); // se recarga cada vez: el alumno pudo cerrar sesiones
-  }, []);
+    if (!usuario) return;
+    if (!plan.planActivo) plan.cargarPlanActivo(usuario.id);
+    evolucion.cargarEvolucion(usuario.id); // se recarga cada vez: el alumno pudo cerrar sesiones
+  }, [usuario]);
 
   const cargando = plan.cargando || evolucion.cargando;
   const error = plan.error || evolucion.error;
 
   const reintentar = () => {
-    plan.cargarPlanActivo(ALUMNO_ID);
-    evolucion.cargarEvolucion(ALUMNO_ID);
+    if (!usuario) return;
+    plan.cargarPlanActivo(usuario.id);
+    evolucion.cargarEvolucion(usuario.id);
   };
 
   const irAlInicio = () => navigate("/");

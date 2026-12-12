@@ -426,3 +426,79 @@
   .plan-card__grid-2 { grid-template-columns: 1fr; }
   .progresion-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ===== Bloques de la rutina (calentamiento / cardio / estiramiento) ===== */
+.plan-bloques {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+/* Campos informativos: se ven como solo lectura, no como editables */
+.plan-input--bloque {
+  resize: none;
+  line-height: 1.5;
+  cursor: default;
+  white-space: pre-line; /* respeta los saltos de línea del calentamiento */
+}
+
+.plan-input:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+  background: rgba(255, 255, 255, 0.03);
+  border-style: dashed;
+  color: var(--text-muted, #a0a0a0);
+}
+
+/* ===== Checkbox de incluir bloque ===== */
+.plan-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  color: var(--text-primary, #fff);
+  cursor: pointer;
+  user-select: none;
+}
+
+.plan-check input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.05);
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.plan-check input[type="checkbox"]::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  transform: scale(0);
+  transition: transform 0.12s ease;
+  background: #121212;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+.plan-check input[type="checkbox"]:checked {
+  background: var(--neon-green, #39ff14);
+  border-color: var(--neon-green, #39ff14);
+}
+
+.plan-check input[type="checkbox"]:checked::after {
+  transform: scale(1);
+}
+
+.plan-check input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--neon-green, #39ff14);
+  outline-offset: 2px;
+}

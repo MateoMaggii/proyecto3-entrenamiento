@@ -25,6 +25,8 @@ const ESTADO_INICIAL: PlanFormState = {
   fechaInicio: "",
   microPausa: { minutos: 1, segundos: 30 },
   macroPausa: { minutos: 3, segundos: 0 },
+  incluyeCardio:false,
+  incluyeEstiramiento:false,
 };
 
 export function useCrearPlanForm() {
@@ -49,6 +51,10 @@ export function useCrearPlanForm() {
   const cambiarFechaInicio = (iso: string) => setForm((p) => ({ ...p, fechaInicio: iso }));
   const cambiarMicroPausa = (v: Pausa) => setForm((p) => ({ ...p, microPausa: v }));
   const cambiarMacroPausa = (v: Pausa) => setForm((p) => ({ ...p, macroPausa: v }));
+
+    const cambiarIncluyeCardio = (v: boolean) => setForm((p) => ({ ...p, incluyeCardio: v }));
+  const cambiarIncluyeEstiramiento = (v: boolean) =>
+    setForm((p) => ({ ...p, incluyeEstiramiento: v }));
 
   // Validación del formulario con yup (ver schemas/planSchema.ts)
   const errores = useMemo<PlanFormErrores>(() => validarForm(form), [form]);
@@ -94,6 +100,6 @@ export function useCrearPlanForm() {
     form, fechaFin, alumno, guardando, planCreado, errorNegocio,
     errores: mostrarErrores ? errores : {},
     seleccionarAlumno, cambiarNombre, cambiarFechaInicio,
-    cambiarMicroPausa, cambiarMacroPausa, guardar, cerrarError,
+    cambiarMicroPausa, cambiarMacroPausa, guardar, cerrarError, cambiarIncluyeCardio, cambiarIncluyeEstiramiento,
   };
 }

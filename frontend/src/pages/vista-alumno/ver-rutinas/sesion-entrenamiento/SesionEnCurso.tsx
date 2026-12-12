@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import BotonVolver from "../components-comunes/BotonVolver";
 import EncabezadoPantalla from "../components-comunes/EncabezadoPantalla";
 import { PlayIcon } from "../../../../components/Icons";
@@ -10,7 +10,6 @@ import { useResumenSesion } from "./hooks/useResumenSesion";
 import { useAutoguardado, construirRegistrosAvance } from "./hooks/useAutoguardado";
 import type { DatosSesion } from "./hooks/useCargaSesion";
 import {
-  marcarBloqueSesion,
   registrarAvanceSesion,
   finalizarSesion,
 } from "./services/sesionApi";
@@ -23,10 +22,10 @@ import SeccionCalentamientoSesion from "./components/SeccionCalentamientoSesion"
 import SeccionCardioSesion from "./components/SeccionCardioSesion";
 import SeccionEstiramientoSesion from "./components/SeccionEstiramientoSesion";
 import "./SesionEntrenamiento.css";
+import { BusinessRuleAlert } from "../../../../components/BusinessRuleAlert/businessRuleAlert";
 
 interface SesionEnCursoProps {
   datos: DatosSesion;
-  alumnoId: number;
   onIrADetalle: () => void;
   onIrARutinas: () => void;
 }
@@ -34,7 +33,6 @@ interface SesionEnCursoProps {
 // La sesión ya cargada: el alumno registra series, marca bloques y finaliza
 export default function SesionEnCurso({
   datos,
-  alumnoId,
   onIrADetalle,
   onIrARutinas,
 }: SesionEnCursoProps) {
@@ -46,9 +44,20 @@ export default function SesionEnCurso({
   const [calentamientoCompletado, setCalentamientoCompletado] = useState(datos.calentamientoCompletado);
   const [cardioCompletado, setCardioCompletado] = useState(datos.cardioCompletado);
   const [estiramientoCompletado, setEstiramientoCompletado] = useState(datos.estiramientoCompletado);
+  // Los bloques se guardan junto con las series, por la misma cola del autoguardado
+  const bloques = useMemo(
+    () => ({
+      calentamiento: calentamientoCompletado,
+      estiramiento: estiramientoCompletado,
+      // Cardio solo se manda si la rutina lo tiene: si no, el back lo rechaza
+      ...(datos.tieneCardio ? { cardio: cardioCompletado } : {}),
+    }),
+    [calentamientoCompletado, cardioCompletado, estiramientoCompletado, datos.tieneCardio]
+  );
   const [sesionFinalizada, setSesionFinalizada] = useState(false);
   const [finalizando, setFinalizando] = useState(false);
   const [confirmandoFinalizar, setConfirmandoFinalizar] = useState(false);
+  const [errorFinalizar, setErrorFinalizar] = useState<string | null>(null);
   const [tabActiva, setTabActiva] = useState<SeccionSesionTab>("calentamiento");
 
   const {
@@ -69,30 +78,11 @@ export default function SesionEnCurso({
     guardarAvance,
     cancelarAutoguardado,
     esperarGuardado,
-  } = useAutoguardado(sesionId, alumnoId, registros, sesionFinalizada);
+  } = useAutoguardado(sesionId, registros, bloques, sesionFinalizada);
 
-  const alternarBloque = useCallback(
-    (
-      bloque: "CALENTAMIENTO" | "CARDIO" | "ESTIRAMIENTO",
-      actual: boolean,
-      actualizar: (valor: boolean) => void
-    ) => {
-      const nuevo = !actual;
-      actualizar(nuevo);
-      marcarBloqueSesion(sesionId, alumnoId, bloque, nuevo).catch(() => {
-        actualizar(actual);
-        setEstadoGuardado("error");
-      });
-    },
-    [sesionId, alumnoId, setEstadoGuardado]
-  );
-
-  const handleToggleCalentamiento = () =>
-    alternarBloque("CALENTAMIENTO", calentamientoCompletado, setCalentamientoCompletado);
-  const handleToggleCardio = () =>
-    alternarBloque("CARDIO", cardioCompletado, setCardioCompletado);
-  const handleToggleEstiramiento = () =>
-    alternarBloque("ESTIRAMIENTO", estiramientoCompletado, setEstiramientoCompletado);
+  const handleToggleCalentamiento = () => setCalentamientoCompletado((actual) => !actual);
+  const handleToggleCardio = () => setCardioCompletado((actual) => !actual);
+  const handleToggleEstiramiento = () => setEstiramientoCompletado((actual) => !actual);
 
   const handleCambiarSerie = useCallback(
     (
@@ -122,7 +112,7 @@ export default function SesionEnCurso({
 
   const handleGuardarAvance = async () => {
     cancelarAutoguardado();
-    await guardarAvance(registros);
+    await guardarAvance(registros, bloques);
     setEstadoGuardado((actual) => (actual === "error" ? actual : "guardado"));
   };
 
@@ -134,17 +124,11 @@ export default function SesionEnCurso({
 
     try {
       await esperarGuardado();
-      await registrarAvanceSesion(
-        sesionId,
-        alumnoId,
-        construirRegistrosAvance(registros),
-        { calentamientoCompletado, cardioCompletado, estiramientoCompletado }
-      );
-      await finalizarSesion(sesionId, alumnoId);
+      await registrarAvanceSesion(sesionId, construirRegistrosAvance(registros), bloques);
+      await finalizarSesion(sesionId);
       setSesionFinalizada(true);
-    } catch (err) {
-      console.error("Error al finalizar sesión:", err);
-      alert(
+        } catch (err) {
+      setErrorFinalizar(
         err instanceof Error
           ? err.message
           : "No se pudo finalizar la sesión. Verificá que todos los ejercicios obligatorios estén completos."
@@ -157,10 +141,11 @@ export default function SesionEnCurso({
   // Antes de salir se guarda lo que haya quedado sin enviar
   const handleVolverADetalle = async () => {
     cancelarAutoguardado();
-    await guardarAvance(registros);
+    await guardarAvance(registros, bloques);
     onIrADetalle();
   };
 
+  const mostrarCardio = datos.tieneCardio && rutina.cardio.trim() !== "";
   return (
     <main className="detalle-rutina">
       <div className="detalle-rutina__container">
@@ -178,9 +163,10 @@ export default function SesionEnCurso({
 
         <div className="detalle-rutina__contenido">
           {/* Progresión semanal fija (RIR) arriba */}
-          {rutina.progresionSemanal && (
-            <ProgresionSesion progresiones={rutina.progresionSemanal} />
-          )}
+            <ProgresionSesion
+              progresiones={rutina.progresionSemanal}
+              semanaActual={datos.semana}
+            />
 
           <CarruselSesion
             tabActiva={tabActiva}
@@ -194,12 +180,14 @@ export default function SesionEnCurso({
                 coreTotal={ejerciciosCore.length}
                 fuerzaCompletados={fuerzaCompletados}
                 fuerzaTotal={ejerciciosFuerza.length}
-                cardioCompletado={cardioCompletado}
+                                cardioCompletado={cardioCompletado}
                 estiramientoCompletado={estiramientoCompletado}
+                mostrarCardio={mostrarCardio}
               />
             }
             slides={[
               {
+                id: "calentamiento",
                 textoSiguiente: "Ir a Core",
                 contenido: (
                   <SeccionCalentamientoSesion
@@ -210,6 +198,7 @@ export default function SesionEnCurso({
                 ),
               },
               {
+                id: "core",
                 textoSiguiente: "Ir a Fuerza",
                 contenido: (
                   <SeccionEjerciciosSesion
@@ -220,7 +209,8 @@ export default function SesionEnCurso({
                 ),
               },
               {
-                textoSiguiente: "Ir a Cardio",
+                id: "fuerza",
+                textoSiguiente: mostrarCardio ? "Ir a Cardio" : "Ir a Estiramiento",
                 contenido: (
                   <SeccionEjerciciosSesion
                     titulo="Fuerza"
@@ -229,17 +219,21 @@ export default function SesionEnCurso({
                   />
                 ),
               },
+              ...(mostrarCardio
+                ? [{
+                    id: "cardio" as const,
+                    textoSiguiente: "Ir a Estiramiento",
+                    contenido: (
+                      <SeccionCardioSesion
+                        cardio={rutina.cardio}
+                        completado={cardioCompletado}
+                        onToggleCompletado={handleToggleCardio}
+                      />
+                    ),
+                  }]
+                : []),
               {
-                textoSiguiente: "Ir a Estiramiento",
-                contenido: (
-                  <SeccionCardioSesion
-                    cardio={datos.tieneCardio ? rutina.cardio : ""}
-                    completado={cardioCompletado}
-                    onToggleCompletado={handleToggleCardio}
-                  />
-                ),
-              },
-              {
+                id: "estiramiento",
                 contenido: (
                   <SeccionEstiramientoSesion
                     descripcion={rutina.estiramiento.descripcion}
@@ -278,6 +272,15 @@ export default function SesionEnCurso({
         rutinaNumero={rutina.numero}
         onVolver={onIrARutinas}
       />
+      
+      {errorFinalizar && (
+        <BusinessRuleAlert
+          modal
+          titulo="No se pudo finalizar la sesión"
+          mensaje={errorFinalizar}
+          onCerrar={() => setErrorFinalizar(null)}
+        />
+      )}
     </main>
   );
 }

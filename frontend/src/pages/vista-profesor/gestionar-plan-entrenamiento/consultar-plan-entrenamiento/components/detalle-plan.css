@@ -27,3 +27,65 @@
 .dato-detalle__valor {
   font-weight: bold;
 }
+
+.detalle-plan__lista-rutinas {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.tarjeta-rutina {
+  border: 1px solid #333;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.tarjeta-rutina__cabecera {
+  background-color: #2a2a2a;
+  padding: 12px 16px;
+  font-weight: bold;
+  color: #00ff00;
+}
+
+.tarjeta-rutina__contenido {
+  padding: 16px;
+}
+
+.tabla-ejercicios {
+  width: 100%;
+  font-size: 0.9rem;
+  color: #ccc;
+  border-collapse: collapse;
+}
+
+.tabla-ejercicios th {
+  text-align: left;
+  color: #888;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #333;
+}
+
+.tabla-ejercicios td {
+  padding: 8px 0;
+  border-bottom: 1px solid #222;
+}
+
+.tabla-ejercicios tr:last-child td {
+  border-bottom: none;
+}
+
+.tabla-ejercicios__nombre {
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.tabla-ejercicios__tipo {
+  font-size: 0.75rem;
+  background-color: #333;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.tabla-ejercicios__peso {
+  color: #00ff00;
+}

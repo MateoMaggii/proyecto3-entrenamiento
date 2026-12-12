@@ -9,8 +9,9 @@ import SinPlanActivo from "./components/SinPlanActivo";
 
 import "./ConsultarRutinas.css";
 import { usePlanes } from "../../../../context/PlanContext";
+import { useAuth } from "../../../../context/AuthContext";
 
-const ALUMNO_ID = 2; // temporal, después sale de la sesión
+
 
 const IconoRutinas = () => (
   <svg
@@ -34,12 +35,13 @@ const IconoRutinas = () => (
 export default function ConsultarRutinas() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
+  const { usuario } = useAuth();
   const { planActivo, cargando, error, cargarPlanActivo } = usePlanes();
 
   // Si se entra directo por URL o se recarga, el contexto está vacío
   useEffect(() => {
-    if (!planActivo) cargarPlanActivo(ALUMNO_ID);
-  }, []);
+    if (usuario && !planActivo) cargarPlanActivo(usuario.id);
+  }, [usuario]);
 
   // El plan cargado tiene que ser el mismo que pide la URL
   const planValido = planActivo && String(planActivo.id) === id ? planActivo : null;
@@ -73,7 +75,7 @@ export default function ConsultarRutinas() {
           <MensajeEstado
             tipo="error"
             mensaje="Ocurrió un error al consultar las rutinas del plan activo. Por favor, intentá nuevamente más tarde."
-            onAccion={() => cargarPlanActivo(ALUMNO_ID)}
+            onAccion={() => usuario && cargarPlanActivo(usuario.id)}
             textoAccion="Reintentar"
           />
         )}

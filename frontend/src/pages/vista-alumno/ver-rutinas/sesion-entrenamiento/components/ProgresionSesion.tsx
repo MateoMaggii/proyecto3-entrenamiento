@@ -1,4 +1,3 @@
-// ProgresionSesion.tsx
 // Componente de progresión semanal y RIR fijo para la sesión de entrenamiento
 
 import { useState } from "react";
@@ -6,6 +5,7 @@ import type { ProgresionSemana } from "../../types/rutinas.types";
 
 interface ProgresionSesionProps {
   progresiones: ProgresionSemana[];
+  semanaActual: number;
 }
 
 const IconoRir = () => (
@@ -26,8 +26,9 @@ const IconoRir = () => (
 
 export default function ProgresionSesion({
   progresiones,
+  semanaActual,
 }: ProgresionSesionProps) {
-  const [semanaActiva, setSemanaActiva] = useState<number>(1);
+  const [semanaActiva, setSemanaActiva] = useState<number>(semanaActual);
 
   if (!progresiones || progresiones.length === 0) return null;
 

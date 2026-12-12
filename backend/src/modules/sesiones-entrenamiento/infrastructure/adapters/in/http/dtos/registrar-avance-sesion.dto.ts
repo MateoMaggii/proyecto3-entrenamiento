@@ -1,12 +1,12 @@
 import { Type } from 'class-transformer';
-import { IsArray, IsBoolean, IsInt, IsOptional, Min, ValidateNested } from 'class-validator';
+import { IsArray, IsBoolean, IsInt, IsNumber, IsOptional, Min, ValidateNested } from 'class-validator';
 
-export class SerieRegistradaDto {
+export class SerieRegistradaDto  {
   @IsInt()
   @Min(1)
   numeroSerie!: number;
 
-  @IsInt()
+  @IsNumber()
   @Min(0)
   peso!: number;
 

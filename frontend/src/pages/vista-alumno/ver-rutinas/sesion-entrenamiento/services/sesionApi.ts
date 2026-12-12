@@ -12,12 +12,6 @@ export interface RegistroEjercicioAvanceDto {
   series: SerieDto[];
 }
 
-export interface BloquesDto {
-  calentamientoCompletado?: boolean;
-  cardioCompletado?: boolean;
-  estiramientoCompletado?: boolean;
-}
-
 export interface SesionBackendResponse {
   id: number;
   alumnoId: number;
@@ -59,13 +53,13 @@ export interface PesoPrevioBackendResponse {
 
 /**
  * Iniciar una sesión de entrenamiento (HU 1A)
- * POST /sesiones-entrenamiento/iniciar
+ * POST /sesiones-entrenamiento
  */
 export async function iniciarSesion(
   alumnoId: number,
   rutinaId: number
 ): Promise<SesionBackendResponse> {
-  const response = await fetch(`${API_BASE_URL}/sesiones-entrenamiento/iniciar`, {
+  const response = await fetch(`${API_BASE_URL}/sesiones-entrenamiento`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ alumnoId, rutinaId }),
@@ -78,18 +72,20 @@ export async function iniciarSesion(
     );
   }
 
-  return response.json();
+  const sesion = await obtenerSesionEnCurso(alumnoId);
+  if (!sesion) throw new Error("No se pudo recuperar la sesión recién iniciada");
+  return sesion;
 }
 
 /**
  * Consultar si el alumno ya tiene una sesión en curso (HU 1A)
- * GET /sesiones-entrenamiento/en-curso/:alumnoId
+ * GET /sesiones-entrenamiento/alumno/:alumnoId/en-curso
  */
 export async function obtenerSesionEnCurso(
   alumnoId: number
 ): Promise<SesionBackendResponse | null> {
   const response = await fetch(
-    `${API_BASE_URL}/sesiones-entrenamiento/en-curso/${alumnoId}`
+    `${API_BASE_URL}/sesiones-entrenamiento/alumno/${alumnoId}/en-curso`
   );
 
   if (response.status === 404) {
@@ -128,51 +124,28 @@ export async function obtenerPesoPrevio(
   return response.json();
 }
 
-/**
- * Marcar bloque opcional/calentamiento de la sesión (HU 4A)
- * PATCH /sesiones-entrenamiento/:id/bloques
- */
-export async function marcarBloqueSesion(
-  sesionId: number,
-  alumnoId: number,
-  bloque: "CALENTAMIENTO" | "CARDIO" | "ESTIRAMIENTO",
-  completado: boolean
-): Promise<SesionBackendResponse> {
-  const response = await fetch(
-    `${API_BASE_URL}/sesiones-entrenamiento/${sesionId}/bloques`,
-    {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ alumnoId, bloque, completado }),
-    }
-  );
-
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(
-      errorData.message || `Error al marcar bloque: status ${response.status}`
-    );
-  }
-
-  return response.json();
+// Estado de los bloques que se manda junto con cada guardado (HU 4A)
+export interface BloquesAvance {
+  calentamiento: boolean;
+  cardio?: boolean;
+  estiramiento: boolean;
 }
 
 /**
  * Registrar avance continuo de series, pesos y repeticiones (HU 1A)
- * PUT /sesiones-entrenamiento/:id/avance
+ * PATCH /sesiones-entrenamiento/:id/avance
  */
 export async function registrarAvanceSesion(
   sesionId: number,
-  alumnoId: number,
   registros: RegistroEjercicioAvanceDto[],
-  bloques?: BloquesDto
-): Promise<SesionBackendResponse> {
+  bloques: BloquesAvance
+): Promise<void> {
   const response = await fetch(
     `${API_BASE_URL}/sesiones-entrenamiento/${sesionId}/avance`,
     {
-      method: "PUT",
+      method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ alumnoId, registros, bloques }),
+      body: JSON.stringify({ registros, bloques }),
     }
   );
 
@@ -184,24 +157,16 @@ export async function registrarAvanceSesion(
     );
   }
 
-  return response.json();
 }
 
 /**
  * Finalizar la sesión de entrenamiento con validación de obligatorios (HU 2A)
- * POST /sesiones-entrenamiento/:id/finalizar
+ * PATCH /sesiones-entrenamiento/:id/finalizar
  */
-export async function finalizarSesion(
-  sesionId: number,
-  alumnoId: number
-): Promise<SesionBackendResponse> {
+export async function finalizarSesion(sesionId: number): Promise<void> {
   const response = await fetch(
     `${API_BASE_URL}/sesiones-entrenamiento/${sesionId}/finalizar`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ alumnoId }),
-    }
+    { method: "PATCH" }
   );
 
   if (!response.ok) {
@@ -210,6 +175,48 @@ export async function finalizarSesion(
       errorData.message ||
         `Error al finalizar sesión: status ${response.status}`
     );
+  }
+}
+
+export interface PlanActivoBackendResponse {
+  id: number;
+  semanaActual: number;
+  microPausa: { minutos: number; segundos: number };
+  macroPausa: { minutos: number; segundos: number };
+  progresionSemanal: Array<{
+    semana: number;
+    series: number;
+    repeticiones: number;
+    rir: number;
+  }>;
+  calentamiento: string;
+  cardio: string;
+  estiramiento: string;
+  rutinas: Array<{
+    id: number;
+    numero: number;
+    items: Array<{
+      ejercicioId: number;
+      nombreEjercicio: string;
+      tipo: string;
+      observacion: string | null;
+    }>;
+  }>;
+}
+
+/**
+ * Plan activo del alumno, para mostrar la rutina que se está entrenando (HU 1A)
+ * GET /planes-entrenamiento/alumno/:alumnoId/activo
+ */
+export async function obtenerPlanActivo(
+  alumnoId: number
+): Promise<PlanActivoBackendResponse> {
+  const response = await fetch(
+    `${API_BASE_URL}/planes-entrenamiento/alumno/${alumnoId}/activo`
+  );
+
+  if (!response.ok) {
+    throw new Error(`Error al obtener el plan activo: status ${response.status}`);
   }
 
   return response.json();

@@ -23,6 +23,8 @@ export interface PlanFormState {
   fechaInicio: string; // yyyy-mm-dd
   microPausa: Pausa;
   macroPausa: Pausa;
+  incluyeCardio: boolean;
+  incluyeEstiramiento: boolean;
 }
 
 export type PlanFormErrores = Partial<
@@ -44,7 +46,6 @@ export interface CrearPlanPayload {
   microPausa: Pausa;
   macroPausa: Pausa;
   rutinas: { items: CrearItemRutinaPayload[] }[];
-  calentamiento: string;
-  estiramiento: string;
-  cardio: string;
+  incluyeCardio: boolean;
+  incluyeEstiramiento: boolean;
 }

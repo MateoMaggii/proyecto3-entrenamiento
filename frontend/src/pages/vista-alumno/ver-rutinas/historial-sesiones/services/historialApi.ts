@@ -5,8 +5,6 @@ const API_BASE_URL =
 
 export interface PlanConHistorial {
   planId: number;
-  totalSesiones: number;
-  primeraSesion: string;
   etiqueta: string;
 }
 
@@ -15,6 +13,14 @@ export interface HistorialPlanBackendResponse {
   totalSesiones: number;
   totalEjerciciosCompletados: number;
   sesiones: SesionHistorial[];
+}
+
+// Lo que manda el backend por cada plan del alumno
+interface PlanBackend {
+  id: number;
+  nombre: string;
+  numeroPlan: number;
+  estado: string;
 }
 
 // Lo que manda el backend por cada sesión del historial, antes de adaptarlo a la pantalla
@@ -85,7 +91,7 @@ function mapearSesionBackend(item: SesionHistorialBackend): SesionHistorial {
         ejercicioId: ej.ejercicioId,
         nombre: ej.nombre,
         categoria: (ej.tipo || "fuerza").toLowerCase(),
-        peso: ej.peso && ej.peso !== "" ? ej.peso : "-",
+        peso: ej.peso && ej.peso !== "" ? `${ej.peso} kg` : "-",
         repeticiones:
           ej.repeticiones && ej.repeticiones !== "" ? ej.repeticiones : "-",
         series:
@@ -143,21 +149,31 @@ function mapearSesionBackend(item: SesionHistorialBackend): SesionHistorial {
 }
 
 /**
- * Planes del alumno que tienen sesiones finalizadas (CP-6A-7)
- * GET /sesiones-entrenamiento/historial/:alumnoId
+ * Planes del alumno, para elegir de cuál ver el historial (CP-6A-7)
+ * GET /planes-entrenamiento/alumno/:alumnoId
  */
 export async function obtenerPlanesConHistorial(
   alumnoId: number
 ): Promise<PlanConHistorial[]> {
   const response = await fetch(
-    `${API_BASE_URL}/sesiones-entrenamiento/historial/${alumnoId}`
+    `${API_BASE_URL}/planes-entrenamiento/alumno/${alumnoId}`
   );
 
   if (!response.ok) {
     throw new Error(`Error al obtener planes: status ${response.status}`);
   }
 
-  return response.json();
+  const planes: PlanBackend[] = await response.json();
+
+  // El más nuevo primero, así la pantalla arranca mostrando el plan actual
+  return planes
+    .sort((a, b) => b.numeroPlan - a.numeroPlan)
+    .map((plan) => ({
+      planId: plan.id,
+      etiqueta: `Plan N° ${plan.numeroPlan} – ${plan.nombre}${
+        plan.estado === "ACTIVO" ? " (actual)" : ""
+      }`,
+    }));
 }
 
 /**

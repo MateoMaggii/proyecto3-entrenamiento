@@ -1,5 +1,5 @@
 import type { CrearPlanPayload, PlanFormState, RutinasPlan } from "../types/planForm";
-import { PLANTILLA_BASE_TEMPORAL } from "../constants/plantillaBase";
+
 
 export const armarPayloadPlan = (form: PlanFormState, rutinas: RutinasPlan): CrearPlanPayload => ({
   alumnoId: form.alumnoId!,
@@ -15,5 +15,6 @@ export const armarPayloadPlan = (form: PlanFormState, rutinas: RutinasPlan): Cre
       observacion: null,
     })),
   })),
-  ...PLANTILLA_BASE_TEMPORAL,
+  incluyeCardio: form.incluyeCardio,
+  incluyeEstiramiento: form.incluyeEstiramiento,
 });

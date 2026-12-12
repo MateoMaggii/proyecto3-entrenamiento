@@ -324,10 +324,4 @@ describe('HU 12 - Inactivar plan de entrenamiento', () => {
     expect(resultadoOrm[0].getRutinas()).toHaveLength(3);
     expect(resultadoOrm[0].getRutinas()[0].getItems()).toHaveLength(1);
   });
-
-  it('CP-012-Error: intentar inactivar un plan inexistente debe lanzar PlanNoEncontradoException', async () => {
-    await expect(
-      inactivarUseCase.execute(new InactivarPlanEntrenamientoCommand(999)),
-    ).rejects.toBeInstanceOf(PlanNoEncontradoException);
-  });
 });

@@ -92,3 +92,10 @@
     height: 20px;
   }
 }
+
+.header-alumno__enlace--salir {
+  color: var(--color-rojo-bordo);
+}
+.header-alumno__enlace--salir:hover {
+  opacity: 0.8;
+}

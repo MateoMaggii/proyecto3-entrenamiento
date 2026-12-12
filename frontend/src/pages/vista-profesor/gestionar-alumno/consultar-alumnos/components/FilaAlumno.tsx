@@ -1,9 +1,9 @@
-import type { AlumnoListado } from '../../components-comunes/types';
+import type { Alumno} from '../../components-comunes/types';
 import { Button } from '../../../../../components/Button/Button';
 import { BadgeEstado } from '../../../consulta-comun/BadgeEstado';
 
 interface Props {
-  alumno: AlumnoListado;
+  alumno: Alumno;
   onVerPerfil: (id: string) => void;
 }
 
