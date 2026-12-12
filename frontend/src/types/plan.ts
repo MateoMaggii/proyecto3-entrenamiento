@@ -11,13 +11,27 @@ export interface ItemRutina {
   tipo: string;
   series: number | null;
   repeticiones: number | null;
+  pesoInicial: number | null;
   pesoAnterior: number | null;
+  observacion: string | null;
 }
 
 export interface Rutina {
   id: number;
   numero: number;
   items: ItemRutina[];
+}
+
+export interface PausaPlan {
+  minutos: number;
+  segundos: number;
+}
+
+export interface ProgresionSemana {
+  semana: number;
+  series: number;
+  repeticiones: number;
+  rir: number;
 }
 
 export interface Plan {
@@ -27,8 +41,14 @@ export interface Plan {
   nombre: string;
   numeroPlan: number;
   semanaActual: number;
-  estado: string; // verificá qué valores devuelve el backend antes de usar EstadoPlan
+  estado: string;
   fechaInicio: string;
   fechaFin: string;
+  microPausa: PausaPlan;
+  macroPausa: PausaPlan;
   rutinas: Rutina[];
+  progresionSemanal: ProgresionSemana[];
+  calentamiento: string;
+  cardio: string;
+  estiramiento: string;
 }
