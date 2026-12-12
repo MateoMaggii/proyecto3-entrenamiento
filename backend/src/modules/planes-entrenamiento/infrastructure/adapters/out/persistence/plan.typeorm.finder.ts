@@ -78,4 +78,13 @@ export class PlanTypeOrmFinder implements PlanEntrenamientoFinder {
       orm.cardio ?? ''  
     );
   }
+
+    async listarTodos(): Promise<PlanResponse[]> {
+    // Buscamos todos los planes sin filtros
+    const orms = await this.ormRepo.find({
+      relations: { rutinas: { items: true } } 
+    });
+    
+    return orms.map(o => this.mapearResponse(o));
+  }
 }
