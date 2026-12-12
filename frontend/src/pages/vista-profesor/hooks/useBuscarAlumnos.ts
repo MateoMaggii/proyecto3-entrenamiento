@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import type { Alumno } from "../gestionar-alumno/components-comunes/types";
+import type { AlumnoResumen } from "../gestionar-alumno/components-comunes/types";
 import { AlumnoService } from "../../../services/alumnoService";
-
 
 export function useBuscarAlumnos() {
   const [texto, setTexto] = useState("");
-  const [resultados, setResultados] = useState<Alumno[]>([]);
+  const [resultados, setResultados] = useState<AlumnoResumen[]>([]);
   const [buscando, setBuscando] = useState(false);
 
   useEffect(() => {
@@ -17,7 +16,8 @@ export function useBuscarAlumnos() {
       try {
         setBuscando(true);
         setResultados(await AlumnoService.buscarPorNombre(texto.trim()));
-      } catch {
+      } catch (err) {
+        console.error("Error al buscar alumnos:", err);
         setResultados([]);
       } finally {
         setBuscando(false);

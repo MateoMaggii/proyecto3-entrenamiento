@@ -20,8 +20,8 @@ export interface PlanEntrenamientoProps {
   rutinas: Rutina[];
   estado: EstadoPlan;
   calentamiento: string;  
-  estiramiento: string;    
-  cardio: string;  
+  estiramiento: string | null;    
+  cardio: string | null;  
 }
 
 export class PlanEntrenamiento extends AggregateRoot<number | null> {
@@ -68,6 +68,6 @@ export class PlanEntrenamiento extends AggregateRoot<number | null> {
     }
   }
   getCalentamiento(): string { return this.props.calentamiento; }
-  getEstiramiento(): string { return this.props.estiramiento; }
-  getCardio(): string { return this.props.cardio; }
+  getEstiramiento(): string|null { return this.props.estiramiento; }
+  getCardio(): string|null { return this.props.cardio; }
 }

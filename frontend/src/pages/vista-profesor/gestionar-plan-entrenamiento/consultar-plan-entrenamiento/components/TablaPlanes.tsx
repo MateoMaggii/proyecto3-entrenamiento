@@ -1,9 +1,9 @@
-import type { PlanListado } from '../types/plan-entrenamiento.types';
+import type { Plan } from '../../../../../types/plan';
 import { TablaConsulta } from '../../../consulta-comun/TablaConsulta';
 import { FilaPlan } from './FilaPlan';
 
 interface Props {
-  planes: PlanListado[];
+  planes: Plan[];
   onVerDetalle: (id: string) => void;
 }
 

@@ -1,12 +1,12 @@
-import type { Alumno } from "../../../gestionar-alumno/components-comunes/types";
+import type { Alumno, AlumnoResumen } from "../../../gestionar-alumno/components-comunes/types";
 
 
 interface Props {
   texto: string;
-  resultados: Alumno[];
+  resultados: AlumnoResumen[];
   buscando: boolean;
   onBuscar: (texto: string) => void;
-  onSeleccionar: (alumno: Alumno) => void;
+  onSeleccionar: (alumno: AlumnoResumen) => void;
 }
 
 export default function BuscadorAlumno({ texto, resultados, buscando, onBuscar, onSeleccionar }: Props) {

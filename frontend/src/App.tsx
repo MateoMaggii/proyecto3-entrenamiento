@@ -6,29 +6,67 @@ import VistaPrueba from "./VistaPrueba";
 import { ExerciseProvider } from "./context/ExerciseContext";
 import { PlanProvider } from "./context/PlanContext";
 import { AlumnoProvider } from "./context/AlumnoContext";
-import InicioSesion from "./pages/vista-general/pages/InicioSesion/InicioSesion";
 import { EvolucionProvider } from "./context/EvolucionContext";
+import { AuthProvider, useAuth } from "./context/AuthContext"; 
+import { ProtectedRoute } from "./pages/vista-general/components/ProtectedRoute/ProtectedRoute";
+import InicioSesion from "./pages/vista-general/InicioSesion/InicioSesion";
+import type { ReactNode } from "react";
+
+//reinicia el estado de los contextos de datos cuando cambia el usuario
+function ProveedoresDeDatos({ children }: { children: ReactNode }) {
+  const { usuario } = useAuth();
+  const clave = usuario?.id ?? "anonimo";
+
+  return (
+    <PlanProvider key={clave}>
+      <EvolucionProvider key={clave}>
+        <AlumnoProvider key={clave}>{children}</AlumnoProvider>
+      </EvolucionProvider>
+    </PlanProvider>
+  );
+}
 
 export default function App() {
   return (
-    <ExerciseProvider>
-      <PlanProvider>
-        <EvolucionProvider>
-          <AlumnoProvider>
-            <Routes>
-              {/* Vista del profesor (maneja sus propias pestañas internamente) */}
-              <Route path="/profesor/*" element={<VistaProfesor />} />
+    <AuthProvider>
+      <ExerciseProvider>
+        <ProveedoresDeDatos>
+          <PlanProvider>
+            <EvolucionProvider>
+              <AlumnoProvider>
+                <Routes>
+                  
+                  {/* Ruta pública (Login) */}
+                  <Route path="/login" element={<InicioSesion />} />
 
-              {/* Vista del alumno (maneja sus propias rutas internamente) */}
-              <Route path="/*" element={<VistaAlumno />} />
+                  {/* Rutas protegidas del Profesor */}
+                  <Route 
+                    path="/profesor/*" 
+                    element={
+                      <ProtectedRoute rolRequerido="PROFESOR">
+                        <VistaProfesor />
+                      </ProtectedRoute>
+                    } 
+                  />
 
-              <Route path="/prueba" element={<VistaPrueba />} />
+                  {/* Rutas protegidas del Alumno */}
+                  <Route 
+                    path="/*" 
+                    element={
+                      <ProtectedRoute rolRequerido="ALUMNO">
+                        <VistaAlumno />
+                      </ProtectedRoute>
+                    } 
+                  />
 
-              <Route path="/login" element={<InicioSesion />} />
-            </Routes>
-          </AlumnoProvider>
-        </EvolucionProvider>
-      </PlanProvider>
-    </ExerciseProvider>
+                  <Route path="/prueba" element={<VistaPrueba />} />
+
+                </Routes>
+              </AlumnoProvider>
+            </EvolucionProvider>
+          </PlanProvider>
+        </ProveedoresDeDatos>
+      </ExerciseProvider>
+    </AuthProvider>
   );
 }

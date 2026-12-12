@@ -19,5 +19,13 @@ export function useRutinasPlan() {
       [numero]: prev[numero].filter((e) => e.id !== ejercicioId),
     }));
 
-  return { rutinas, agregar, quitar };
+  const cambiarPeso = (numero: NumeroRutina, ejercicioId: number, peso: number | null) =>
+  setRutinas((prev) => ({
+    ...prev,
+    [numero]: prev[numero].map((e) =>
+      e.id === ejercicioId ? { ...e, pesoInicial: peso } : e,
+    ),
+  }));
+
+  return { rutinas, agregar, quitar, cambiarPeso };
 }

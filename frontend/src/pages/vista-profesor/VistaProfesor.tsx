@@ -78,8 +78,8 @@ export default function VistaProfesor() {
         setActiveTab('consulta')
       }
       if (toDelete) showToast(`Ejercicio "${toDelete.nombre}" eliminado.`)
-    } catch {
-      showToast('Error al eliminar el ejercicio')
+    } catch (err){
+      throw err
     }
   }
 
@@ -189,7 +189,9 @@ export default function VistaProfesor() {
         />
       )}
 
-      {activeTab === 'crear-plan' && <CrearPlanEntrenamientoPage />}
+      {activeTab === 'crear-plan' && (
+        <CrearPlanEntrenamientoPage onFinalizar={() => setActiveTab('dashboard')} />
+      )}
       {activeTab === 'consultar-plan' && <ConsultarPlanEntrenamiento />}
 
       {/* 2. CONSULTA DE EJERCICIOS */}

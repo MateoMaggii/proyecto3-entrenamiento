@@ -17,6 +17,8 @@ export interface AlumnoProps {
   creadoEn: Date;
 }
 
+const REGEX_DNI = /^\d{7,8}$/;
+
 export class Alumno extends AggregateRoot<number | null> {
   private constructor(private readonly props: AlumnoProps) {
     super(props.id);
@@ -36,11 +38,13 @@ export class Alumno extends AggregateRoot<number | null> {
     if (!params.nombre.trim()) throw new ValidacionDeNegocioException('El nombre es obligatorio.');
     if (!params.apellido.trim()) throw new ValidacionDeNegocioException('El apellido es obligatorio.');
 
+    const dniValidado = Alumno.validarDni(params.dni);
+
     const alumno = new Alumno({
       id: null,
       nombre: params.nombre.trim(),
       apellido: params.apellido.trim(),
-      dni: params.dni.trim(),
+      dni: dniValidado,
       telefono: params.telefono.trim(),
       correo: params.correo,
       contrasenia: params.contrasenia,
@@ -52,6 +56,17 @@ export class Alumno extends AggregateRoot<number | null> {
     // ⚠️ Según la nueva convención: "Los eventos se emiten DESPUÉS de guardar".
     // Por eso el evento NO se agrega acá, se agrega cuando el repo ya le asignó el ID.
     return alumno;
+  }
+
+  private static validarDni(dni: string): string {
+    const limpio = dni?.trim();
+    if (!limpio) {
+      throw new ValidacionDeNegocioException('El DNI es obligatorio.');
+    }
+    if (!REGEX_DNI.test(limpio)) {
+      throw new ValidacionDeNegocioException('El DNI debe tener 7 u 8 dígitos numéricos.');
+    }
+    return limpio;
   }
 
   static reconstituir(props: AlumnoProps): Alumno {
@@ -102,9 +117,11 @@ export class Alumno extends AggregateRoot<number | null> {
     if (!params.nombre.trim()) throw new ValidacionDeNegocioException('El nombre es obligatorio.');
     if (!params.apellido.trim()) throw new ValidacionDeNegocioException('El apellido es obligatorio.');
 
+    const dniValidado = Alumno.validarDni(params.dni);
+
     this.props.nombre = params.nombre.trim();
     this.props.apellido = params.apellido.trim();
-    this.props.dni = params.dni.trim();
+    this.props.dni = dniValidado;
     this.props.telefono = params.telefono.trim();
     this.props.correo = params.correo;
     if (params.contrasenia && params.contrasenia.trim().length > 0) {

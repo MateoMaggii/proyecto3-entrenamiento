@@ -84,8 +84,9 @@ export const ExerciseEdit: React.FC<ExerciseEditProps> = ({
     try {
       await onDelete(exercise.id)
       setIsDeleteModalOpen(false)
-    } catch {
+    } catch (err) {
       setIsDeleteModalOpen(false)
+      manejar(err) // Si es una regla de negocio (ej: ejercicio en uso) va al modal.
     }
   }
 
@@ -118,7 +119,9 @@ export const ExerciseEdit: React.FC<ExerciseEditProps> = ({
           titulo={
             regla.tipo === 'EjercicioYaExisteException'
               ? 'Nombre de ejercicio duplicado'
-              : 'No se pudo actualizar el ejercicio'
+              : regla.tipo === 'EjercicioEnRutinaActivaException'
+              ? 'No se puede eliminar el ejercicio'
+              : 'No se pudo completar la acción'
           }
           mensaje={regla.message}
           onCerrar={limpiar}

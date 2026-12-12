@@ -37,6 +37,7 @@ export const BACKEND_A_OBJETIVO: Record<string, ObjetivoAlumno> = {
 };
 
 export interface Alumno {
+  estado: string;
   id: string;
   nombre: string;
   apellido: string;

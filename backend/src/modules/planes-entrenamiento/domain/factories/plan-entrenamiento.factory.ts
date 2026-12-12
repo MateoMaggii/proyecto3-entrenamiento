@@ -25,8 +25,8 @@ export class PlanEntrenamientoFactory {
       }[] 
     }[];
     calentamiento: string;
-    estiramiento: string;
-    cardio: string;
+    cardio: string | null;          // 👈 string | null
+    estiramiento: string | null; 
   }): PlanEntrenamiento {
     
     const rutinas = input.rutinas.map((r, idx) => 

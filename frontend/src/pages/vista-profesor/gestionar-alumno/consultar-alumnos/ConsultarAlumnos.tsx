@@ -1,19 +1,18 @@
-import { useNavigate } from 'react-router-dom';
 import { PaginaConsulta } from '../../consulta-comun/PaginaConsulta';
 import { ResultadoConsulta } from '../../consulta-comun/ResultadoConsulta';
 import { useConsultarAlumnos } from './hooks/useConsultarAlumnos';
 import { FiltrosAlumnos } from './components/FiltrosAlumnos';
 import { TablaAlumnos } from './components/TablaAlumnos';
 
-interface Props {
-  onVerPerfil?: (id: string) => void;
-}
+// 👇 NUEVO: Importamos el Modal
+import { DetalleAlumnoModal } from './components/DetalleAlumnoModal';
 
-export const ConsultarAlumnos = ({ onVerPerfil }: Props) => {
-  const navigate = useNavigate();
+
+
+export const ConsultarAlumnos = () => {
   const consulta = useConsultarAlumnos();
 
-  const verPerfil = onVerPerfil ?? ((id: string) => navigate(`/profesor/alumnos/${id}`));
+
 
   return (
     <PaginaConsulta
@@ -33,10 +32,14 @@ export const ConsultarAlumnos = ({ onVerPerfil }: Props) => {
         error={consulta.error}
         vacio={consulta.alumnos.length === 0}
         tituloVacio="No se encontraron alumnos."
-        onReintentar={consulta.buscar}
+        onReintentar={consulta.cargar}
       >
-        <TablaAlumnos alumnos={consulta.alumnos} onVerPerfil={verPerfil} />
+        <TablaAlumnos alumnos={consulta.alumnos} onVerPerfil={consulta.verDetalle} />
       </ResultadoConsulta>
+      
+      {consulta.detalle && (
+        <DetalleAlumnoModal alumno={consulta.detalle} onCerrar={consulta.cerrarDetalle} />
+      )}
     </PaginaConsulta>
   );
 };

@@ -5,7 +5,7 @@ import type { Alumno, AlumnoFormValues, ObjetivoAlumno } from '../types/alumno';
 import type { AlumnoResumen } from '../pages/vista-profesor/gestionar-alumno/components-comunes/types';
 
 interface AlumnoDTO {
-  id: string | number;
+  id:  number;
   nombre: string;
   apellido: string;
   dni?: string;

@@ -8,6 +8,7 @@ import { CrearPlanEntrenamientoCommand } from './crear-plan-entrenamiento.comman
 import { PlanResponse } from '../../responses/plan-entrenamiento.response';
 import { RELOJ_PORT, type RelojPort } from '../../../../../shared/application/ports/reloj.port';
 import { SiguienteNumeroPlanHelper } from '../../helpers/siguiente-numero-plan.helper';
+import { TEXTO_CALENTAMIENTO_PREDEFINIDO, TEXTO_CARDIO_PREDEFINIDO, TEXTO_ESTIRAMIENTO_PREDEFINIDO } from 'src/modules/planes-entrenamiento/domain/constants/reglas-plan.constants';
 
 @Injectable()
 export class CrearPlanEntrenamientoUseCase {
@@ -46,9 +47,9 @@ export class CrearPlanEntrenamientoUseCase {
           observacion: i.observacion,
         }))
       })),
-      calentamiento: command.calentamiento,
-      estiramiento: command.estiramiento,
-      cardio: command.cardio,
+      calentamiento: TEXTO_CALENTAMIENTO_PREDEFINIDO, 
+      cardio: command.incluyeCardio ? TEXTO_CARDIO_PREDEFINIDO : null,
+      estiramiento: command.incluyeEstiramiento ? TEXTO_ESTIRAMIENTO_PREDEFINIDO : null,
     });
 
     // 4. Guardar el plan en el repositorio

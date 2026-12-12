@@ -5,15 +5,8 @@ import type { ReactNode, TouchEvent } from "react";
 import SlideCarrusel from "./SlideCarrusel";
 import type { SeccionSesionTab } from "./PestanasSesion";
 
-const TABS_ORDER: SeccionSesionTab[] = [
-  "calentamiento",
-  "core",
-  "fuerza",
-  "cardio",
-  "estiramiento",
-];
-
 export interface SlideSesion {
+  id: SeccionSesionTab;
   contenido: ReactNode;
   textoSiguiente?: string;
 }
@@ -31,6 +24,7 @@ export default function CarruselSesion({
   pestanas,
   slides,
 }: CarruselSesionProps) {
+  const TABS_ORDER = slides.map((slide) => slide.id);
   const tabIndex = Math.max(TABS_ORDER.indexOf(tabActiva), 0);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [viewportHeight, setViewportHeight] = useState<number | undefined>(undefined);

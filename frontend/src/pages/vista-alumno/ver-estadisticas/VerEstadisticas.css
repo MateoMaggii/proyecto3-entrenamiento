@@ -702,3 +702,9 @@
   border-color: #00ff00;
   background: rgba(0, 255, 0, 0.08);
 }
+
+.estadisticas__grafico {
+  width: 100%;
+  height: auto;
+
+}

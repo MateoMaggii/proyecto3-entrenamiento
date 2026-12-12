@@ -6,6 +6,10 @@ import { RecordPesoResponse } from '../../../../application/responses/record-pes
 import { SesionOrmEntity } from './orm-entities/sesion-entrenamiento.orm-entity';
 import { SesionResponse } from '../../../../application/responses/sesion-entrenamiento.response';
 import { HistorialPesoResponse } from 'src/modules/sesiones-entrenamiento/application/responses/sesion-historial-peso.response';
+import { HistorialSesionesPlanResponse } from '../../../../application/responses/historial-sesiones-plan.response';
+import { mapearSesionAHistorial } from '../../../../application/helpers/mapear-sesion-historial.helper';
+import { SesionPersistenceMapper } from './mappers/sesion.persistence-mapper';
+import { PesoPrevioResponse } from '../../../../application/responses/peso-previo.response';
 
 @Injectable()
 export class SesionTypeOrmFinder implements SesionFinder {
@@ -39,6 +43,25 @@ export class SesionTypeOrmFinder implements SesionFinder {
     return orms.map(o => this.mapearResponse(o));
   }
 
+  async buscarHistorialDeAlumnoPorPlan(alumnoId: number, planId: number): Promise<HistorialSesionesPlanResponse> {
+    const orms = await this.ormRepo.find({
+      where: { alumnoId, planId, estado: 'FINALIZADA' },
+      relations: { ejercicios: { series: true } },
+      order: {
+        fechaFin: 'DESC',
+        ejercicios: { orden: 'ASC', series: { numeroSerie: 'ASC' } },
+      },
+    });
+
+    const sesiones = orms.map((orm) => mapearSesionAHistorial(SesionPersistenceMapper.toDomain(orm)));
+    const totalEjerciciosCompletados = sesiones.reduce(
+      (total, sesion) => total + sesion.totalEjerciciosCompletados,
+      0,
+    );
+
+    return new HistorialSesionesPlanResponse(String(planId), sesiones.length, totalEjerciciosCompletados, sesiones);
+  }
+
   async buscarUltimoPeso(alumnoId: number, ejercicioId: number): Promise<number | null> {
     const raw = await this.ormRepo.createQueryBuilder('sesion')
       .innerJoin('sesion.ejercicios', 'ejercicio')
@@ -53,6 +76,27 @@ export class SesionTypeOrmFinder implements SesionFinder {
       .getRawOne();
 
     return raw ? Number(raw.peso) : null;
+  }
+
+  async buscarUltimoRegistroEjercicio(alumnoId: number, ejercicioId: number): Promise<PesoPrevioResponse> {
+    const raw = await this.ormRepo.createQueryBuilder('sesion')
+      .innerJoin('sesion.ejercicios', 'ejercicio')
+      .innerJoin('ejercicio.series', 'serie')
+      .select('serie.peso', 'peso')
+      .addSelect('serie.repeticiones', 'repeticiones')
+      .where('sesion.alumnoId = :alumnoId', { alumnoId })
+      .andWhere('ejercicio.ejercicioId = :ejercicioId', { ejercicioId })
+      .andWhere('sesion.estado = :estado', { estado: 'FINALIZADA' })
+      .orderBy('sesion.fechaFin', 'DESC')
+      .addOrderBy('serie.numeroSerie', 'DESC')
+      .limit(1)
+      .getRawOne();
+
+    return {
+      ejercicioId: String(ejercicioId),
+      peso: raw ? Number(raw.peso) : null,
+      repeticiones: raw ? Number(raw.repeticiones) : null,
+    };
   }
 
   async buscarRecordsPeso(alumnoId: number): Promise<RecordPesoResponse[]> {
@@ -104,6 +148,9 @@ export class SesionTypeOrmFinder implements SesionFinder {
           repeticiones: s.repeticiones,
         })),
       })),
+      orm.bloqueCalentamientoCompletado,
+      orm.bloqueCardioCompletado,
+      orm.bloqueEstiramientoCompletado,
     );
   }
 

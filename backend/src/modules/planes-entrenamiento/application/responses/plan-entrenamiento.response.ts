@@ -46,8 +46,8 @@ export class PlanResponse {
     public readonly rutinas: RutinaResponse[],
     public readonly progresionSemanal: ProgresionSemanalResponse[],
     public readonly calentamiento: string,
-    public readonly estiramiento: string,
-    public readonly cardio: string,
+    public readonly estiramiento: string | null,
+    public readonly cardio: string | null,
   ) {}
 
   static desdeDominio(

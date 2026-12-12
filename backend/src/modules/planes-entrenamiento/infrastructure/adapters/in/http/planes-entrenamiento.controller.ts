@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Inject, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
 import { CrearPlanEntrenamientoUseCase } from '../../../../application/use-cases/crear-plan-entrenamiento/crear-plan-entrenamiento.use-case';
 import { InactivarPlanEntrenamientoUseCase } from '../../../../application/use-cases/inactivar-plan-entrenamiento/inactivar-plan-entrenamiento.use-case';
 import { ObtenerPlanActivoUseCase } from '../../../../application/use-cases/obtener-plan-activo/obtener-plan-activo.use-case';
@@ -12,6 +12,7 @@ import { ObtenerAlumnosConPlanQuery } from 'src/modules/planes-entrenamiento/app
 import { ObtenerAlumnosConPlanUseCase } from 'src/modules/planes-entrenamiento/application/use-cases/obtener-alumnos-con-plan/obtener-alumnos-con-plan.use-case';
 import { ObtenerPlanesInactivosUseCase } from '../../../../application/use-cases/obtener-planes-inactivos/obtener-planes-inactivos.use-case';
 import { ObtenerPlanesInactivosQuery } from '../../../../application/use-cases/obtener-planes-inactivos/obtener-planes-inactivos.query';
+import { obtenerPlanesActivosUseCase } from 'src/modules/planes-entrenamiento/application/use-cases/obtener-planes-activos/obtener-planes-activos.use-case';
 
 @Controller('planes-entrenamiento')
 export class PlanesController {
@@ -23,7 +24,8 @@ export class PlanesController {
     @Inject(PLAN_ENTRENAMIENTO_FINDER)
     private readonly finder: PlanEntrenamientoFinder,
     private readonly obtenerPlanesInactivosUseCase: ObtenerPlanesInactivosUseCase,
-  ) {}
+    private readonly obtenerPlanesActivosUseCase: obtenerPlanesActivosUseCase,
+  ){}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)
@@ -42,12 +44,21 @@ export class PlanesController {
           observacion: i.observacion ?? null,
         }))
       })),
-      dto.calentamiento, 
-      dto.estiramiento,  
-      dto.cardio        
+      dto.incluyeCardio, 
+      dto.incluyeEstiramiento        
     );
 
     return this.crearUseCase.execute(command);
+  }
+
+  @Get('inactivos')
+  async findInactivos(): Promise<PlanResponse[]> {
+    return this.obtenerPlanesInactivosUseCase.execute(new ObtenerPlanesInactivosQuery());
+  }
+
+  @Get('activos')
+  async findActivos(): Promise<PlanResponse[]> {
+    return this.obtenerPlanesActivosUseCase.execute();
   }
 
   @Get('alumnos')
@@ -68,10 +79,5 @@ export class PlanesController {
   @Patch(':id/inactivar')
   async inactivar(@Param('id', ParseIntPipe) id: number) {
     return this.inactivarUseCase.execute(new InactivarPlanEntrenamientoCommand(id));
-  }
-
-  @Get('inactivos')
-  async findInactivos(): Promise<PlanResponse[]> {
-    return this.obtenerPlanesInactivosUseCase.execute(new ObtenerPlanesInactivosQuery());
   }
 }

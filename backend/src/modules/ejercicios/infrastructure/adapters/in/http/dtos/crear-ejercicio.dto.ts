@@ -2,12 +2,15 @@ import { Transform } from 'class-transformer';
 import {IsArray, IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength} from 'class-validator';
 import { GrupoMuscular } from 'src/shared/domain/enums/grupo-muscular.enum';
 import { TipoEjercicio } from 'src/shared/domain/enums/tipo-ejercicio.enum';
-
+import { Matches } from 'class-validator';
 
 export class CrearEjercicioDto {
   @IsNotEmpty({ message: 'El nombre es obligatorio.' })
   @IsString({ message: 'El nombre debe ser una cadena de texto.' })
   @MaxLength(150, { message: 'El nombre no puede exceder los 150 caracteres.' })
+  @Matches(/^[\w áéíóúÁÉÍÓÚñÑ.\-/%]+$/, {
+    message: 'El nombre contiene caracteres inválidos.',
+  })
   nombre!: string;
 
   @Transform(({ value }) => {

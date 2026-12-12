@@ -1,8 +1,8 @@
-import type { Alumno } from "../../../gestionar-alumno/components-comunes/types";
+import type { Alumno, AlumnoResumen } from "../../../gestionar-alumno/components-comunes/types";
 
 
 interface Props {
-  alumno: Alumno;
+  alumno: AlumnoResumen;
   onCambiar: () => void;
 }
 

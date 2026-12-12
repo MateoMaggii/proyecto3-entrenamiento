@@ -3,7 +3,7 @@ import { ResultadoConsulta } from '../../consulta-comun/ResultadoConsulta';
 import { useConsultarPlanes } from './hooks/useConsultarPlanes';
 import { FiltroEstadoPlan } from './components/FiltroEstadoPlan';
 import { TablaPlanes } from './components/TablaPlanes';
-import { DetallePlan } from './components/DetallePlan';
+import { DetallePlanModal } from './components/DetallePlanModal';
 
 export const ConsultarPlanEntrenamiento = () => {
   const consulta = useConsultarPlanes();
@@ -26,7 +26,7 @@ export const ConsultarPlanEntrenamiento = () => {
       </ResultadoConsulta>
 
       {consulta.detalle && (
-        <DetallePlan plan={consulta.detalle} onClose={consulta.cerrarDetalle} />
+        <DetallePlanModal plan={consulta.detalle} onClose={consulta.cerrarDetalle} />
       )}
     </PaginaConsulta>
   );

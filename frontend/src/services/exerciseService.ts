@@ -61,7 +61,7 @@ export const ExerciseService = {
       if (exercise.observacion   !== undefined) payloadBackend.observacion   = exercise.observacion
       if (exercise.imagenUrl     !== undefined) payloadBackend.imagenUrl     = exercise.imagenUrl
       if (exercise.tipoEjercicio !== undefined) payloadBackend.tipoEjercicio = exercise.tipoEjercicio
-      if (exercise.grupoMuscular !== undefined) payloadBackend.gruposMusculares = [exercise.grupoMuscular]
+      if (exercise.grupoMuscular !== undefined) payloadBackend.gruposMusculares = exercise.grupoMuscular
       const response = await crud.patch(id, payloadBackend)  
       return mapToDomain(response)
     },

@@ -161,6 +161,8 @@ function construirPlanParaSesionFake(pesoAnteriorPress: number | null = 65): Pla
       { semana: 3, series: 4, repeticiones: 8, rir: 3 },
       { semana: 4, series: 3, repeticiones: 9, rir: 2 },
     ],
+    cardio: "10' caminata",
+    estiramiento: "Elongación de los grupos musculares durante 10'' cada uno desde abajo hacia arriba.",
     rutinas: [
       {
         id: 11,

@@ -23,8 +23,8 @@ export class AlumnosController {
     private readonly obtenerUseCase: ObtenerAlumnoUseCase,
     private readonly buscarAlumnosUseCase: BuscarAlumnosUseCase,
     @Inject(ALUMNO_FINDER)
-    private readonly alumnoFinder: AlumnoFinder, // Para listar (si no usás un use case para eso)
-  ) {}
+      private readonly alumnoFinder: AlumnoFinder, // Para listar (si no usás un use case para eso)
+    ) {}
 
   @Post()
   @HttpCode(HttpStatus.CREATED)

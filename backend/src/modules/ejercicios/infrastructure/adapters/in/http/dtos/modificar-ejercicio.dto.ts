@@ -1,10 +1,13 @@
-import { IsArray, IsEnum, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsArray, IsEnum, IsNotEmpty, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 import { GrupoMuscular } from 'src/shared/domain/enums/grupo-muscular.enum';
 import { TipoEjercicio } from 'src/shared/domain/enums/tipo-ejercicio.enum';
 
 
 export class ModificarEjercicioDto {
   @IsOptional()
+  @Matches(/^[\w áéíóúÁÉÍÓÚñÑ.\-/%]+$/, {
+    message: 'El nombre contiene caracteres inválidos.',
+  })
   @IsString({ message: 'El nombre debe ser una cadena de texto.' })
   @MaxLength(150, { message: 'El nombre no puede exceder los 150 caracteres.' })
   nombre!: string;

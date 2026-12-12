@@ -2,6 +2,7 @@ import { createContext, useContext, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Plan } from '../types/plan';
 import { PlanService } from '../services/planService';
+import type { CrearPlanPayload } from '../types/planForm';
 
 interface PlanContextType {
   planActivo: Plan | null;
@@ -11,6 +12,7 @@ interface PlanContextType {
   cargarPlanActivo: (alumnoId: number) => Promise<void>;
   cargarHistorial: (alumnoId: number) => Promise<void>;
   inactivarPlan: (planId: number) => Promise<void>;
+  crearPlan: (payload: CrearPlanPayload) => Promise<Plan>;
 }
 
 const PlanContext = createContext<PlanContextType | undefined>(undefined);
@@ -20,6 +22,7 @@ export const PlanProvider = ({ children }: { children: ReactNode }) => {
   const [historial, setHistorial] = useState<Plan[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const crearPlan = async (payload: CrearPlanPayload): Promise<Plan> => PlanService.crear(payload);
 
   const cargarPlanActivo = async (alumnoId: number) => {
     try {
@@ -57,7 +60,7 @@ export const PlanProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <PlanContext.Provider
-      value={{ planActivo, historial, cargando, error, cargarPlanActivo, cargarHistorial, inactivarPlan }}
+      value={{ planActivo, historial, cargando, error, crearPlan,cargarPlanActivo, cargarHistorial, inactivarPlan }}
     >
       {children}
     </PlanContext.Provider>

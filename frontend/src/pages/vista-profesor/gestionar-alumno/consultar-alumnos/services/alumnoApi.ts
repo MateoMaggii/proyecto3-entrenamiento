@@ -1,15 +1,13 @@
-import type { AlumnoListado } from '../../components-comunes/types';
+import type { Alumno } from '../../components-comunes/types';
+import {AlumnoService} from '../../../../../services/alumnoService';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export const alumnoApi = {
-  obtenerTodos: async (filtros?: { termino?: string, estado?: string }): Promise<AlumnoListado[]> => {
-    const params = new URLSearchParams();
-    if (filtros?.termino) params.append('termino', filtros.termino);
-    if (filtros?.estado) params.append('estado', filtros.estado);
+  obtenerTodos: async (filtros?: { termino?: string, estado?: string }): Promise<Alumno[]> => {
+    return AlumnoService.obtenerTodos(filtros);
+  },
 
-    const res = await fetch(`${API_URL}/alumnos?${params.toString()}`);
-    if (!res.ok) throw new Error('Error al cargar alumnos');
-    return res.json();
+  obtenerPorId: async (id: string): Promise<Alumno | null> => {
+    return AlumnoService.obtenerPorId(id);
   }
 };
