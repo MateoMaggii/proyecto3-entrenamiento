@@ -3,6 +3,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import "./HeaderAlumno.css";
 import { useCerrarSesion } from "../../../hooks/useCerrarSesion";
+import { RUTAS_ALUMNO } from "../constants/rutas";
 
 interface HeaderAlumnoProps {
   opcionActiva?: "inicio" | "estadisticas";
@@ -69,12 +70,14 @@ export default function HeaderAlumno({
   // Determinación de opción activa: por prop directa o por ruta actual
   const esEstadisticas =
     opcionActiva === "estadisticas" ||
-    location.pathname.startsWith("/estadisticas");
+    location.pathname.startsWith(RUTAS_ALUMNO.estadisticas);
 
   const esInicio =
     opcionActiva === "inicio" ||
     (!esEstadisticas &&
-      (location.pathname === "/" || location.pathname.startsWith("/planes")));
+      (location.pathname === RUTAS_ALUMNO.inicio ||
+        location.pathname === `${RUTAS_ALUMNO.inicio}/` ||
+        location.pathname.startsWith(RUTAS_ALUMNO.planes)));
 
   const manejarNavegacion = (opcion: "inicio" | "estadisticas") => {
     if (onNavegar) {
@@ -83,9 +86,9 @@ export default function HeaderAlumno({
     }
 
     if (opcion === "inicio") {
-      navigate("/");
+      navigate(RUTAS_ALUMNO.inicio);
     } else {
-      navigate("/estadisticas");
+      navigate(RUTAS_ALUMNO.estadisticas);
     }
   };
 
