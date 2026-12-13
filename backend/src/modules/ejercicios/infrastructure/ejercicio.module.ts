@@ -18,6 +18,7 @@ import { ObtenerEjerciciosPorIdsUseCase } from '../application/use-cases/obtener
 import { VerificarEjercicioEnRutinaActivaUseCase } from 'src/modules/planes-entrenamiento/application/use-cases/verificar-ejercicio-en-rutina-activa/verificar-ejercicio-en-rutina-activa.use-case';
 import { RelojSystemAdapter } from 'src/shared/infrastructure/adapters/reloj.system';
 import { RELOJ_PORT } from 'src/shared/application/ports/reloj.port';
+import { VerificarEjercicioActivoUseCase } from '../application/use-cases/verificar-ejercicio-activo/verificar-ejercicio-activo.use-case';
 
 
 @Module({
@@ -32,6 +33,7 @@ import { RELOJ_PORT } from 'src/shared/application/ports/reloj.port';
     CrearEjercicioUseCase,
     ModificarEjercicioUseCase,
     EliminarEjercicioUseCase,
+    VerificarEjercicioActivoUseCase,
     EjercicioValidator,
     EjercicioFinder,
     EjercicioQueryService,
@@ -56,7 +58,8 @@ import { RELOJ_PORT } from 'src/shared/application/ports/reloj.port';
     ModificarEjercicioUseCase,
     EliminarEjercicioUseCase,
     EjercicioTypeOrmRepository, 
-    ObtenerEjerciciosPorIdsUseCase
+    ObtenerEjerciciosPorIdsUseCase,
+    VerificarEjercicioActivoUseCase
   ],
 })
 export class EjercicioModule {}

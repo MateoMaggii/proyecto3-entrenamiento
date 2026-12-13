@@ -9,6 +9,7 @@ export interface EjercicioParaPlan {
 
 export interface EjercicioConsultaPort {
   obtenerPorIds(ids: number[]): Promise<EjercicioParaPlan[]>;
+  estaActivo(ejercicioId: number): Promise<boolean>;
 }
 
 export const EJERCICIO_CONSULTA_PORT = Symbol('EJERCICIO_CONSULTA_PORT');

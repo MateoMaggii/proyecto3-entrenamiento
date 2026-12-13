@@ -21,11 +21,10 @@ export class PlanEntrenamientoFactory {
         tipo: TipoEjercicio; 
         pesoInicial: number | null; 
         observacion: string | null; 
-        // 👇 YA NO VAN SERIES NI REPETICIONES ACÁ
       }[] 
     }[];
     calentamiento: string;
-    cardio: string | null;          // 👈 string | null
+    cardio: string | null;          
     estiramiento: string | null; 
   }): PlanEntrenamiento {
     
