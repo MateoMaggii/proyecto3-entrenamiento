@@ -1,13 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { EjercicioConsultaPort, EjercicioParaPlan } from '../../../../application/ports/ejercicio-consulta.port';
-import { ObtenerEjerciciosPorIdsQuery } from 'src/modules/ejercicios/application/use-cases/obtener-ejercicios-por-ids/obtener-ejercicios-por-ids.query';
-import { ObtenerEjerciciosPorIdsUseCase } from 'src/modules/ejercicios/application/use-cases/obtener-ejercicios-por-ids/obtener-ejercicios-por-ids.use-case';
+import { ObtenerEjerciciosPorIdsQuery } from '../../../../../ejercicios/application/use-cases/obtener-ejercicios-por-ids/obtener-ejercicios-por-ids.query';
+import { ObtenerEjerciciosPorIdsUseCase } from '../../../../../ejercicios/application/use-cases/obtener-ejercicios-por-ids/obtener-ejercicios-por-ids.use-case';
+import { VerificarEjercicioActivoUseCase } from '../../../../../ejercicios/application/use-cases/verificar-ejercicio-activo/verificar-ejercicio-activo.use-case';
 
 
 @Injectable()
 export class EjercicioConsultaAdapter implements EjercicioConsultaPort {
   constructor(
     private readonly obtenerEjerciciosUseCase: ObtenerEjerciciosPorIdsUseCase,
+    private readonly verificarActivoUseCase: VerificarEjercicioActivoUseCase,
   ) {}
 
   async obtenerPorIds(ids: number[]): Promise<EjercicioParaPlan[]> {
@@ -21,5 +23,9 @@ export class EjercicioConsultaAdapter implements EjercicioConsultaPort {
       nombre: e.nombre,
       activo: e.deletedAt === null ? true : false,
     }));
+  }
+
+  async estaActivo(ejercicioId: number): Promise<boolean> {
+    return this.verificarActivoUseCase.execute(ejercicioId);
   }
 }
