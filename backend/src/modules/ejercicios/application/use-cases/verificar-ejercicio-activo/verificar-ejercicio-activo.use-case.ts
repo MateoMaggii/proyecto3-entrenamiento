@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { type EjercicioFinder } from '../../finders/ejercicio.finder';
+import { EjercicioFinder } from '../../finders/ejercicio.finder';
 
 @Injectable()
 export class VerificarEjercicioActivoUseCase {
