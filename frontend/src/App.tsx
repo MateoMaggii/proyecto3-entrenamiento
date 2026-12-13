@@ -1,72 +1,82 @@
-import { Routes, Route } from "react-router-dom";
+import type { ReactNode } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
 import VistaAlumno from "./pages/vista-alumno/VistaAlumno";
 import VistaProfesor from "./pages/vista-profesor/VistaProfesor";
 import "./App.css";
-import VistaPrueba from "./VistaPrueba";
 import { ExerciseProvider } from "./context/ExerciseContext";
 import { PlanProvider } from "./context/PlanContext";
 import { AlumnoProvider } from "./context/AlumnoContext";
 import { EvolucionProvider } from "./context/EvolucionContext";
-import { AuthProvider, useAuth } from "./context/AuthContext"; 
+import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ProtectedRoute } from "./pages/vista-general/components/ProtectedRoute/ProtectedRoute";
 import InicioSesion from "./pages/vista-general/InicioSesion/InicioSesion";
-import type { ReactNode } from "react";
+import { LoadingSpinner } from "./components/LoadingSpinner/LoadingSpinner";
 
-//reinicia el estado de los contextos de datos cuando cambia el usuario
+// Reinicia los datos cuando cambia el usuario
 function ProveedoresDeDatos({ children }: { children: ReactNode }) {
   const { usuario } = useAuth();
-  const clave = usuario?.id ?? "anonimo";
 
   return (
-    <PlanProvider key={clave}>
-      <EvolucionProvider key={clave}>
-        <AlumnoProvider key={clave}>{children}</AlumnoProvider>
-      </EvolucionProvider>
-    </PlanProvider>
+    <ExerciseProvider key={usuario?.id ?? "anonimo"}>
+      <PlanProvider>
+        <EvolucionProvider>
+          <AlumnoProvider>{children}</AlumnoProvider>
+        </EvolucionProvider>
+      </PlanProvider>
+    </ExerciseProvider>
+  );
+}
+
+// "/" decide a dónde ir según sesión y rol
+function RedirigirSegunRol() {
+  const { usuario, cargando } = useAuth();
+
+  if (cargando) return <LoadingSpinner mensaje="Cargando..." tamano={32} />;
+  if (!usuario) return <Navigate to="/login" replace />;
+
+  return (
+    <Navigate to={usuario.rol === "PROFESOR" ? "/profesor" : "/alumno"} replace />
   );
 }
 
 export default function App() {
   return (
     <AuthProvider>
-      <ExerciseProvider>
-        <ProveedoresDeDatos>
-          <PlanProvider>
-            <EvolucionProvider>
-              <AlumnoProvider>
-                <Routes>
-                  
-                  {/* Ruta pública (Login) */}
-                  <Route path="/login" element={<InicioSesion />} />
+      <Routes>
+        {/* Raíz: redirige según sesión y rol */}
+        <Route path="/" element={<RedirigirSegunRol />} />
 
-                  {/* Rutas protegidas del Profesor */}
-                  <Route 
-                    path="/profesor/*" 
-                    element={
-                      <ProtectedRoute rolRequerido="PROFESOR">
-                        <VistaProfesor />
-                      </ProtectedRoute>
-                    } 
-                  />
+        {/* Pública */}
+        <Route path="/login" element={<InicioSesion />} />
 
-                  {/* Rutas protegidas del Alumno */}
-                  <Route 
-                    path="/*" 
-                    element={
-                      <ProtectedRoute rolRequerido="ALUMNO">
-                        <VistaAlumno />
-                      </ProtectedRoute>
-                    } 
-                  />
 
-                  <Route path="/prueba" element={<VistaPrueba />} />
+        {/* Profesor */}
+        <Route
+          path="/profesor/*"
+          element={
+            <ProtectedRoute rolRequerido="PROFESOR">
+              <ProveedoresDeDatos>
+                <VistaProfesor />
+              </ProveedoresDeDatos>
+            </ProtectedRoute>
+          }
+        />
 
-                </Routes>
-              </AlumnoProvider>
-            </EvolucionProvider>
-          </PlanProvider>
-        </ProveedoresDeDatos>
-      </ExerciseProvider>
+        {/* Alumno */}
+        <Route
+          path="/alumno/*"
+          element={
+            <ProtectedRoute rolRequerido="ALUMNO">
+              <ProveedoresDeDatos>
+                <VistaAlumno />
+              </ProveedoresDeDatos>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Cualquier otra URL */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </AuthProvider>
   );
 }

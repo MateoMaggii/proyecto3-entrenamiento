@@ -2,7 +2,7 @@
 // Componente de navegación inferior para la vista del alumno
 import { useLocation, useNavigate } from "react-router-dom";
 import "./HeaderAlumno.css";
-import { useAuth } from "../../../context/AuthContext";
+import { useCerrarSesion } from "../../../hooks/useCerrarSesion";
 
 interface HeaderAlumnoProps {
   opcionActiva?: "inicio" | "estadisticas";
@@ -89,12 +89,7 @@ export default function HeaderAlumno({
     }
   };
 
-  const { logout } = useAuth();
-
-  const cerrarSesion = () => {
-    logout();
-    navigate("/login", { replace: true });
-  };
+  const cerrarSesion = useCerrarSesion();
 
   return (
     <nav className="header-alumno" aria-label="Navegación principal del alumno">
