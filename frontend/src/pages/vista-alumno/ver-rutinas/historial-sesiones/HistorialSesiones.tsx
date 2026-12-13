@@ -16,6 +16,7 @@ import {
 import HistorialSesionCard from "./components/HistorialSesionCard";
 import "./HistorialSesiones.css";
 import { useAlumnoId } from "../../../../hooks/useAlumnoId";
+import { RUTAS_ALUMNO } from "../../constants/rutas";
 
 const IconoHistorial = () => (
   <svg
@@ -78,12 +79,12 @@ export default function HistorialSesiones() {
   }, [planId, intento, alumnoId]);
 
   const handleVolver = () => {
-    if (planId) {
-      navigate(`/planes/${planId}/rutinas`);
-    } else {
-      navigate("/");
-    }
-  };
+  if (planId) {
+    navigate(RUTAS_ALUMNO.rutinas(planId));
+  } else {
+    navigate(RUTAS_ALUMNO.inicio);
+  }
+};
 
   const opcionesPlanes: OpcionSelect[] = planes.map((plan) => ({
     valor: plan.planId,
@@ -125,7 +126,7 @@ export default function HistorialSesiones() {
                 opciones={opcionesPlanes}
                 value={planId ?? planes[0].planId}
                 onChange={(e) => {
-                  if (e.target.value) navigate(`/planes/${e.target.value}/historial`);
+                  if (e.target.value) navigate(RUTAS_ALUMNO.historialPlan(e.target.value));
                 }}
               />
             )}
@@ -149,12 +150,12 @@ export default function HistorialSesiones() {
                 descripcion="Iniciá tu primera sesión de entrenamiento para comenzar a registrar tus pesos y repeticiones."
                 accion={
                   <Button
-                    onClick={() =>
-                      navigate(planId ? `/planes/${planId}/rutinas` : "/")
-                    }
-                  >
-                    Ir a rutinas
-                  </Button>
+  onClick={() =>
+    navigate(planId ? RUTAS_ALUMNO.rutinas(planId) : RUTAS_ALUMNO.inicio)
+  }
+>
+  Ir a rutinas
+</Button>
                 }
               />
             ) : (
