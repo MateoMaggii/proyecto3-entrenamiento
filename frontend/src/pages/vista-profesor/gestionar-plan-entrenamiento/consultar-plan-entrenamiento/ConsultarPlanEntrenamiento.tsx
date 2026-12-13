@@ -26,7 +26,13 @@ export const ConsultarPlanEntrenamiento = () => {
       </ResultadoConsulta>
 
       {consulta.detalle && (
-        <DetallePlanModal plan={consulta.detalle} onClose={consulta.cerrarDetalle} />
+        <DetallePlanModal
+          plan={consulta.detalle}
+          cargando={consulta.cargandoDetalle}
+          error={consulta.errorDetalle}
+          onReintentar={() => consulta.verDetalle(String(consulta.detalle!.id))}
+          onClose={consulta.cerrarDetalle}
+        />
       )}
     </PaginaConsulta>
   );

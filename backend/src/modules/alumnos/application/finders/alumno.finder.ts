@@ -1,3 +1,4 @@
+import { ListarAlumnosQueryDto } from '../../infrastructure/adapters/in/http/dtos/listar-alumnos-query.dto';
 import { AlumnoParaAuthResponse, AlumnoResponse } from '../responses/alumno.response';
 
 export interface AlumnoFinder {
@@ -6,6 +7,7 @@ export interface AlumnoFinder {
   buscarPorDni(dni: string): Promise<AlumnoResponse | null>;
   listarTodos(): Promise<AlumnoResponse[]>;
   buscarPorNombre(termino: string): Promise<AlumnoResponse[]>;
+    consultar(filtros: ListarAlumnosQueryDto): Promise<{ datos: AlumnoResponse[]; totalPaginas: number }>;
 }
 
 export const ALUMNO_FINDER = Symbol('ALUMNO_FINDER');

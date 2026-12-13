@@ -13,6 +13,7 @@ import { ModificarAlumnoDto } from './dtos/modificar-alumno.dto';
 import { AlumnoResponse } from '../../../../application/responses/alumno.response';
 import { BuscarAlumnosQuery } from '../../../../application/use-cases/buscar-alumnos/buscar-alumnos.query';
 import { BuscarAlumnosUseCase } from '../../../../application/use-cases/buscar-alumnos/buscar-alumnos.use-case';
+import { ListarAlumnosQueryDto } from './dtos/listar-alumnos-query.dto';
 
 @Controller('alumnos')
 export class AlumnosController {
@@ -45,6 +46,11 @@ export class AlumnosController {
     return this.buscarAlumnosUseCase.execute(new BuscarAlumnosQuery(termino));
   }
 
+  @Get('consulta')
+  async consultar(@Query() filtros: ListarAlumnosQueryDto) {
+    return this.alumnoFinder.consultar(filtros);
+  }
+  
   @Get(':id')
   async findOne(@Param('id', ParseIntPipe) id: number): Promise<AlumnoResponse | null> {
     return this.obtenerUseCase.execute(new ObtenerAlumnoQuery(id));
