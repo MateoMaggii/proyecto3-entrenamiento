@@ -2,13 +2,11 @@ import {PlanService} from '../../../../../services/planService';
 import type { Plan } from '../../../../../types/plan';
 
 export const planEntrenamientoApi = {
-  // GET /planes-entrenamiento?alumnoId=...&estado=...
-  obtenerTodos: async (filtros?: { alumnoId?: number; estado?: string }): Promise<Plan[]> => {
-    return PlanService.obtenerTodos(filtros);
+  obtenerPorEstado: (estado: string): Promise<Plan[]> => {
+    if (estado === 'ACTIVO') return PlanService.obtenerActivos();
+    if (estado === 'INACTIVO') return PlanService.obtenerInactivos();
+    return PlanService.obtenerTodos();
   },
 
-  // GET /planes-entrenamiento/:id
-  obtenerPorId: async (id: number): Promise<Plan> => {
-    return PlanService.ObtenerPorId(id);
-  }
+  obtenerPorId: (id: number): Promise<Plan> => PlanService.obtenerPorId(id),
 };

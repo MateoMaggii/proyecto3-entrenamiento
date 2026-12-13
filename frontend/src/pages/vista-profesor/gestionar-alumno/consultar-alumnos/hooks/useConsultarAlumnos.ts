@@ -8,60 +8,37 @@ export function useConsultarAlumnos() {
   const [error, setError] = useState<string | null>(null);
   const [termino, setTermino] = useState('');
   const [estado, setEstado] = useState('');
+  const [filtros, setFiltros] = useState({ termino: '', estado: '', pagina: 1 });
+  const [totalPaginas, setTotalPaginas] = useState(1);
   const [detalle, setDetalle] = useState<Alumno | null>(null);
-
-  // El filtrado lo hace el backend
-  const buscar = async () => {
-    try {
-      setCargando(true);
-      setError(null);
-      setAlumnos(
-        await alumnoApi.obtenerTodos({
-          termino: termino || undefined,
-          estado: estado || undefined,
-        }),
-      );
-    } catch {
-      setError('No se pudieron cargar los alumnos. Intentá nuevamente.');
-    } finally {
-      setCargando(false);
-    }
-  };
-
-  // Carga inicial
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { buscar(); }, []);
 
   const cargar = useCallback(async () => {
     try {
       setCargando(true);
       setError(null);
-      setAlumnos(
-        await alumnoApi.obtenerTodos({
-          termino: termino || undefined,
-          estado: estado || undefined,
-        })
-      );
+            const r = await alumnoApi.consultar({ ...filtros, limite: POR_PAGINA });
+      setAlumnos(r.alumnos);
+      setTotalPaginas(r.totalPaginas);
     } catch {
       setError('No se pudieron cargar los alumnos. Intentá nuevamente.');
     } finally {
       setCargando(false);
     }
-  }, [termino, estado]);
+  }, [filtros]);
 
-  // Carga inicial
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { cargar(); }, [cargar]);
 
-  const verDetalle = async (id: string) => {
-    try {
-      setDetalle(await alumnoApi.obtenerPorId(id));
-    } catch (err) {
-      console.error(err);
-    }
-  }
+  const buscar = () => setFiltros({ termino: termino.trim(), estado, pagina: 1 });
+  const cambiarPagina = (pagina: number) => setFiltros((f) => ({ ...f, pagina }));
 
+  const verDetalle = (id: string) =>
+    setDetalle(alumnos.find((a) => String(a.id) === id) ?? null);
   const cerrarDetalle = () => setDetalle(null);
 
-  return { alumnos, cargando, error, termino, setTermino, estado, setEstado, buscar, detalle, verDetalle, cerrarDetalle, cargar };
+  return {
+    alumnos, cargando, error, termino, setTermino, estado, setEstado, buscar, cargar,
+    pagina: filtros.pagina, totalPaginas, cambiarPagina, detalle, verDetalle, cerrarDetalle,
+  };
 }
+
+const POR_PAGINA = 10; // cambiá este número (máximo 50)

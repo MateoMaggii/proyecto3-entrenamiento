@@ -37,6 +37,7 @@ const mapToDomain = (dto: AlumnoDTO, fallback?: Partial<Alumno>): Alumno => ({
   objetivos: mapearObjetivosDesdeBackend(dto.objetivos ?? []),
   activo: dto.activo,
   creadoEn: dto.creadoEn ?? fallback?.creadoEn ?? new Date().toISOString(),
+  estado: dto.activo ? 'ACTIVO' : 'INACTIVO',
 });
 
 const mapToPayload = (
@@ -106,5 +107,17 @@ export const AlumnoService = {
 
   eliminar: async (id: string | number): Promise<void> => {
     return crud.eliminar(Number(id));
+  },
+
+  consultar: async (filtros: { termino?: string; estado?: string; pagina: number; limite: number }) => {
+    const params: Record<string, string> = { pagina: String(filtros.pagina), limite: String(filtros.limite) };
+    if (filtros.termino) params.termino = filtros.termino;
+    if (filtros.estado) params.estado = filtros.estado;
+
+    const r = (await ApiService.get('/alumnos/consulta', params)) as {
+      datos: AlumnoDTO[];
+      totalPaginas: number;
+    };
+    return { alumnos: r.datos.map((dto) => mapToDomain(dto)), totalPaginas: r.totalPaginas };
   },
 };

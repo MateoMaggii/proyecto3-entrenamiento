@@ -3,6 +3,7 @@ import { ResultadoConsulta } from '../../consulta-comun/ResultadoConsulta';
 import { useConsultarAlumnos } from './hooks/useConsultarAlumnos';
 import { FiltrosAlumnos } from './components/FiltrosAlumnos';
 import { TablaAlumnos } from './components/TablaAlumnos';
+import { Pagination } from '../../../../components/Pagination/Pagination';
 
 // 👇 NUEVO: Importamos el Modal
 import { DetalleAlumnoModal } from './components/DetalleAlumnoModal';
@@ -34,7 +35,14 @@ export const ConsultarAlumnos = () => {
         tituloVacio="No se encontraron alumnos."
         onReintentar={consulta.cargar}
       >
-        <TablaAlumnos alumnos={consulta.alumnos} onVerPerfil={consulta.verDetalle} />
+        <>
+          <TablaAlumnos alumnos={consulta.alumnos} onVerPerfil={consulta.verDetalle} />
+          <Pagination
+            pagina={consulta.pagina}
+            totalPaginas={consulta.totalPaginas}
+            onCambiarPagina={consulta.cambiarPagina}
+          />
+        </>
       </ResultadoConsulta>
       
       {consulta.detalle && (
