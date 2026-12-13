@@ -1,0 +1,28 @@
+.nav-tab-btn--destacado {
+  border-color: var(--neon-green);
+}
+
+.nav-tab-btn--nowrap {
+  white-space: nowrap;
+}
+
+.seccion-estado {
+  padding: 2rem;
+}
+
+/* El contenedor .toast-notification ya existe en tu CSS global */
+.toast-notification__icono {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--neon-green);
+  color: #000;
+}
+
+.toast-notification__texto {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
