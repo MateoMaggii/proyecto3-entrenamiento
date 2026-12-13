@@ -5,6 +5,7 @@ import { SESION_CONSULTA_PORT, type SesionConsultaPort } from '../../ports/sesio
 import { PlanResponse, RutinaResponse, ItemRutinaResponse } from '../../responses/plan-entrenamiento.response';
 import { ObtenerPlanActivoQuery } from './obtener-plan-activo.query';
 import { RELOJ_PORT, type RelojPort } from '../../../../../shared/application/ports/reloj.port';
+import { PlanActivoNoEncontradoException } from '../../../domain/exceptions/plan-activo-no-encontrado.exception';
 
 @Injectable()
 export class ObtenerPlanActivoUseCase {
@@ -22,7 +23,7 @@ export class ObtenerPlanActivoUseCase {
   async execute(query: ObtenerPlanActivoQuery): Promise<PlanResponse | null> {
     // 1. Buscamos el plan con sus rutinas e ítems
     const plan = await this.repository.buscarActivoPorAlumno(query.alumnoId);
-    if (!plan) return null;
+    if (!plan) throw new PlanActivoNoEncontradoException();
 
     // 2. Juntamos todos los IDs de ejercicios únicos
     const ejercicioIds = plan.getRutinas().flatMap(r => r.getItems().map(i => i.getEjercicioId()));

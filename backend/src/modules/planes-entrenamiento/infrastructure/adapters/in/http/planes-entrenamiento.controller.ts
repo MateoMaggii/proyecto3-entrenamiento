@@ -15,6 +15,7 @@ import { ObtenerPlanesInactivosQuery } from '../../../../application/use-cases/o
 import { obtenerPlanesActivosUseCase } from '../../../../../planes-entrenamiento/application/use-cases/obtener-planes-activos/obtener-planes-activos.use-case';
 import { ListarTodosPlanesUseCase } from '../../../../../planes-entrenamiento/application/use-cases/listar-todos-planes/listar-todos-planes.use-case';
 import { ListarTodosPlanesQuery } from '../../../../../planes-entrenamiento/application/use-cases/listar-todos-planes/listar-todos-planes.query';
+import { ObtenerPlanPorIdUseCase } from '../../../../../planes-entrenamiento/application/use-cases/obtener-plan-por-id/obtener-plan-por-id.use-case';
 
 @Controller('planes-entrenamiento')
 export class PlanesController {
@@ -27,6 +28,7 @@ export class PlanesController {
     private readonly finder: PlanEntrenamientoFinder,
     private readonly obtenerPlanesInactivosUseCase: ObtenerPlanesInactivosUseCase,
     private readonly obtenerPlanesActivosUseCase: obtenerPlanesActivosUseCase,
+    private readonly obtenerPorIdUseCase: ObtenerPlanPorIdUseCase,
     private readonly listarTodosUseCase: ListarTodosPlanesUseCase
   ){}
 
@@ -72,6 +74,11 @@ export class PlanesController {
   @Get('alumnos')
   async getAlumnosConEstado() {
     return this.obtenerAlumnosConPlanUseCase.execute(new ObtenerAlumnosConPlanQuery());
+  }
+
+  @Get(':id')
+  async findById(@Param('id', ParseIntPipe) id: number) {
+    return this.obtenerPorIdUseCase.execute(id);
   }
 
   @Get('alumno/:alumnoId/activo')

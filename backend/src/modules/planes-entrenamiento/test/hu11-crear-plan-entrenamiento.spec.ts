@@ -9,7 +9,12 @@ import { ObtenerPlanActivoQuery } from '../application/use-cases/obtener-plan-ac
 import { ObtenerPlanActivoUseCase } from '../application/use-cases/obtener-plan-activo/obtener-plan-activo.use-case';
 import { AlumnoSinPlanActivoValidator } from '../application/validators/alumno-sin-plan-activo.validator';
 import { EjerciciosDeRutinaValidosValidator } from '../application/validators/ejercicios-de-rutina-validos.validator';
-import { DURACION_PLAN_EN_DIAS } from '../domain/constants/reglas-plan.constants';
+import {
+  DURACION_PLAN_EN_DIAS,
+  TEXTO_CALENTAMIENTO_PREDEFINIDO,
+  TEXTO_CARDIO_PREDEFINIDO,
+  TEXTO_ESTIRAMIENTO_PREDEFINIDO,
+} from '../domain/constants/reglas-plan.constants';
 import { PlanEntrenamiento } from '../domain/entities/plan-entrenamiento.entity';
 import { Rutina } from '../domain/entities/rutina.entity';
 import { ItemRutina } from '../domain/entities/item-rutina.entity';
@@ -64,10 +69,13 @@ const datosDtoValidos = () => ({
   microPausa: { minutos: 1, segundos: 30 },
   macroPausa: { minutos: 2, segundos: 0 },
   rutinas: Array.from({ length: 3 }, () => ({ items: crearItemsDto() })),
-  calentamiento: '10 min bicicleta + movilidad articular',
-  estiramiento: 'Estiramiento general 10 min',
-  cardio: '20 min caminata',
+  incluyeCardio: false,
+  incluyeEstiramiento: false,
 });
+
+// Pausas predefinidas que el formulario de creación precarga (useCrearPlanForm)
+const MICRO_PAUSA_PREDEFINIDA = { minutos: 1, segundos: 30 };
+const MACRO_PAUSA_PREDEFINIDA = { minutos: 3, segundos: 0 };
 
 const crearCommand = (
   overrides: Partial<{
@@ -77,21 +85,19 @@ const crearCommand = (
     microPausa: { minutos: number; segundos: number };
     macroPausa: { minutos: number; segundos: number };
     rutinas: ReturnType<typeof crearRutinasCommand>;
-    calentamiento: string;
-    estiramiento: string;
-    cardio: string;
+    incluyeCardio: boolean;
+    incluyeEstiramiento: boolean;
   }> = {},
 ) =>
   new CrearPlanEntrenamientoCommand(
     overrides.alumnoId ?? 1,
     overrides.nombre ?? 'Plan Hipertrofia',
     overrides.fechaInicio ?? new Date('2026-12-10T00:00:00Z'),
-    overrides.microPausa ?? { minutos: 1, segundos: 30 },
-    overrides.macroPausa ?? { minutos: 2, segundos: 0 },
+    overrides.microPausa ?? MICRO_PAUSA_PREDEFINIDA,
+    overrides.macroPausa ?? MACRO_PAUSA_PREDEFINIDA,
     overrides.rutinas ?? crearRutinasCommand(3),
-    overrides.calentamiento ?? '10 min bicicleta + movilidad articular',
-    overrides.estiramiento ?? 'Estiramiento general 10 min',
-    overrides.cardio ?? '20 min caminata',
+    overrides.incluyeCardio ?? false,
+    overrides.incluyeEstiramiento ?? false,
   );
 
 const crearPlanReconstituido = (params: {
@@ -101,6 +107,8 @@ const crearPlanReconstituido = (params: {
   numeroPlan?: number;
   estado?: EstadoPlan;
   fechaInicio?: Date;
+  cardio?: string | null;
+  estiramiento?: string | null;
 }) => {
   const inicio = params.fechaInicio ?? new Date('2026-11-01T00:00:00Z');
   const rutinas = [1, 2, 3].map((n) =>
@@ -128,13 +136,14 @@ const crearPlanReconstituido = (params: {
     nombre: params.nombre ?? 'Plan Previo',
     numero: NumeroPlan.crear(params.numeroPlan ?? 1),
     periodo: PeriodoPlan.desdeInicio(inicio),
-    microPausa: Pausa.crear({ minutos: 1, segundos: 0 }),
-    macroPausa: Pausa.crear({ minutos: 2, segundos: 0 }),
+    microPausa: Pausa.crear(MICRO_PAUSA_PREDEFINIDA),
+    macroPausa: Pausa.crear(MACRO_PAUSA_PREDEFINIDA),
     rutinas,
     estado: params.estado ?? EstadoPlan.INACTIVO,
-    calentamiento: 'Movilidad',
-    estiramiento: 'Elongación',
-    cardio: 'Cinta 15 min',
+    calentamiento: TEXTO_CALENTAMIENTO_PREDEFINIDO,
+    estiramiento:
+      params.estiramiento === undefined ? TEXTO_ESTIRAMIENTO_PREDEFINIDO : params.estiramiento,
+    cardio: params.cardio === undefined ? TEXTO_CARDIO_PREDEFINIDO : params.cardio,
   });
 };
 
@@ -226,7 +235,7 @@ describe('HU 11 - Crear plan de entrenamiento', () => {
     expect(response.alumnoId).toBe(1);
     expect(response.rutinas).toHaveLength(3);
     expect(response.microPausa).toEqual({ minutos: 1, segundos: 30 });
-    expect(response.macroPausa).toEqual({ minutos: 2, segundos: 0 });
+    expect(response.macroPausa).toEqual({ minutos: 3, segundos: 0 });
     expect(response.progresionSemanal).toHaveLength(4);
     expect(response.estado).toBe(EstadoPlan.ACTIVO);
     expect(ultimoPlanGuardado?.getDomainEvents()[0]).toBeInstanceOf(PlanCreadoEvent);
@@ -240,14 +249,12 @@ describe('HU 11 - Crear plan de entrenamiento', () => {
         'alumnoId',
         'nombre',
         'fechaInicio',
-        'microPausa',
-        'macroPausa',
         'rutinas',
-        'calentamiento',
-        'estiramiento',
-        'cardio',
+        'incluyeCardio',
+        'incluyeEstiramiento',
       ]),
     );
+    expect(repository.guardar).not.toHaveBeenCalled();
   });
 
   it('CP-011-03: selección del alumno al que se asignará el plan', async () => {
@@ -296,9 +303,8 @@ describe('HU 11 - Crear plan de entrenamiento', () => {
     expect(ultimoPlanGuardado?.getNumeroPlan()).toBe(3);
   });
 
-  it('CP-011-06: validación del período de duración del plan (4 semanas calculadas desde fechaInicio)', async () => {
-    // En la implementación actual, fechaFin no es editable desde el DTO/Command:
-    // PeriodoPlan.desdeInicio calcula automáticamente una duración fija de 4 semanas (28 días).
+  it('CP-011-06: cálculo automático de la fecha de fin con duración de cuatro semanas', async () => {
+    // PeriodoPlan.desdeInicio calcula la fecha de fin como fechaInicio + 4 semanas (28 días).
     const fechaInicio = new Date('2026-12-10T00:00:00Z');
     const response = await useCase.execute(crearCommand({ fechaInicio }));
 
@@ -306,15 +312,26 @@ describe('HU 11 - Crear plan de entrenamiento', () => {
       (new Date(response.fechaFin).getTime() - new Date(response.fechaInicio).getTime()) /
       MS_POR_DIA;
     expect(diffDias).toBe(DURACION_PLAN_EN_DIAS);
+    expect(new Date(response.fechaFin).toISOString()).toBe('2027-01-07T00:00:00.000Z');
   });
 
-  it('CP-011-07: fecha de finalización nunca es anterior a la fecha de inicio', async () => {
-    // El backend no recibe fechaFin por separado; siempre la calcula como fechaInicio + 28 días.
-    const fechaInicio = new Date('2026-12-10T00:00:00Z');
-    const response = await useCase.execute(crearCommand({ fechaInicio }));
+  it('CP-011-07: fecha de fin no editable', async () => {
+    // El DTO no tiene el campo fechaFin: si se envía una fecha de fin manual, se descarta
+    // y se mantiene la calculada automáticamente (en el front el campo está deshabilitado).
+    const dto = plainToInstance(CrearPlanEntrenamientoDto, {
+      ...datosDtoValidos(),
+      fechaFin: '2027-06-30',
+    });
+    expect(await validate(dto, { whitelist: true })).toHaveLength(0);
+    expect(dto).not.toHaveProperty('fechaFin');
 
-    expect(new Date(response.fechaFin).getTime()).toBeGreaterThan(
-      new Date(response.fechaInicio).getTime(),
+    const response = await useCase.execute(
+      crearCommand({ fechaInicio: new Date(dto.fechaInicio) }),
+    );
+
+    expect(new Date(response.fechaFin).toISOString()).toBe('2027-01-07T00:00:00.000Z');
+    expect(ultimoPlanGuardado?.getPeriodo().getFin().toISOString()).toBe(
+      '2027-01-07T00:00:00.000Z',
     );
   });
 
@@ -333,8 +350,8 @@ describe('HU 11 - Crear plan de entrenamiento', () => {
     expect(erroresDto).toContain('rutinas');
   });
 
-  it('CP-011-09: progresión semanal predefinida en el plan', async () => {
-    // En la implementación actual, ProgresionSemanal es una tabla predefinida fija (no seleccionable en el DTO).
+  it('CP-011-09: autoasignación de la progresión semanal', async () => {
+    // La progresión semanal es una tabla predefinida fija: no se envía en el DTO.
     const response = await useCase.execute(crearCommand());
 
     expect(response.progresionSemanal).toEqual([
@@ -345,27 +362,29 @@ describe('HU 11 - Crear plan de entrenamiento', () => {
     ]);
   });
 
-  it('CP-011-10: selección de micropausas y macropausas predefinidas', async () => {
-    const response = await useCase.execute(
-      crearCommand({
-        microPausa: { minutos: 0, segundos: 45 },
-        macroPausa: { minutos: 3, segundos: 15 },
-      }),
-    );
+  it('CP-011-10: autoasignación de micropausas y macropausas predefinidas', async () => {
+    // El formulario precarga las pausas predefinidas (1' 30'' y 3') y el plan las registra.
+    const response = await useCase.execute(crearCommand());
 
-    expect(response.microPausa).toEqual({ minutos: 0, segundos: 45 });
-    expect(response.macroPausa).toEqual({ minutos: 3, segundos: 15 });
+    expect(response.microPausa).toEqual({ minutos: 1, segundos: 30 });
+    expect(response.macroPausa).toEqual({ minutos: 3, segundos: 0 });
+    expect(ultimoPlanGuardado?.getMicroPausa().getMinutos()).toBe(1);
+    expect(ultimoPlanGuardado?.getMicroPausa().getSegundos()).toBe(30);
+    expect(ultimoPlanGuardado?.getMacroPausa().getMinutos()).toBe(3);
+    expect(ultimoPlanGuardado?.getMacroPausa().getSegundos()).toBe(0);
   });
 
-  it('CP-011-11: registro de ejercicios de calentamiento', async () => {
-    const calentamiento = 'Movilidad de cadera y hombros + 5 min remo';
-    const response = await useCase.execute(crearCommand({ calentamiento }));
+  it('CP-011-11: inclusión del bloque de cardio', async () => {
+    const response = await useCase.execute(crearCommand({ incluyeCardio: true }));
 
-    expect(ultimoPlanGuardado?.getCalentamiento()).toBe(calentamiento);
-    expect(response.calentamiento).toBe(calentamiento);
+    expect(response.calentamiento).toBe(TEXTO_CALENTAMIENTO_PREDEFINIDO);
+    expect(response.cardio).toBe(TEXTO_CARDIO_PREDEFINIDO);
+    expect(response.estiramiento).toBeNull();
+    expect(ultimoPlanGuardado?.getCalentamiento()).toBe(TEXTO_CALENTAMIENTO_PREDEFINIDO);
+    expect(ultimoPlanGuardado?.getCardio()).toBe(TEXTO_CARDIO_PREDEFINIDO);
   });
 
-  it('CP-011-12: asignación automática del estado «Activo» al plan', async () => {
+  it('CP-011-12: asignación automática del estado del plan', async () => {
     repository.buscarActivoPorAlumno.mockResolvedValue(null);
 
     const response = await useCase.execute(crearCommand());
@@ -385,7 +404,7 @@ describe('HU 11 - Crear plan de entrenamiento', () => {
     expect(repository.guardar).not.toHaveBeenCalled();
   });
 
-  it('CP-011-14: validación del nombre del plan de entrenamiento obligatorio', async () => {
+  it('CP-011-14: validación del nombre del plan de entrenamiento', async () => {
     const errores = await validarDto({ ...datosDtoValidos(), nombre: '' });
     expect(errores).toContain('nombre');
 
@@ -409,12 +428,21 @@ describe('HU 11 - Crear plan de entrenamiento', () => {
     expect(repository.guardar).not.toHaveBeenCalled();
   });
 
-  it('CP-011-16: fecha de finalización generada automáticamente (no requerida como entrada)', async () => {
-    // El DTO no solicita fechaFin; el dominio la genera automáticamente a partir de fechaInicio.
-    const response = await useCase.execute(crearCommand());
+  it('CP-011-16: recálculo de la fecha de fin al modificar la fecha de inicio', async () => {
+    // La fecha de fin depende solo de la fecha de inicio: al cambiarla se recalcula (+4 semanas).
+    const primera = await useCase.execute(
+      crearCommand({ fechaInicio: new Date('2026-12-10T00:00:00Z') }),
+    );
+    const modificada = await useCase.execute(
+      crearCommand({ fechaInicio: new Date('2026-12-20T00:00:00Z') }),
+    );
 
-    expect(response.fechaFin).toBeDefined();
-    expect(new Date(response.fechaFin).toISOString()).toBe('2027-01-07T00:00:00.000Z');
+    expect(new Date(primera.fechaFin).toISOString()).toBe('2027-01-07T00:00:00.000Z');
+    expect(new Date(modificada.fechaFin).toISOString()).toBe('2027-01-17T00:00:00.000Z');
+    expect(
+      (new Date(modificada.fechaFin).getTime() - new Date(modificada.fechaInicio).getTime()) /
+        MS_POR_DIA,
+    ).toBe(DURACION_PLAN_EN_DIAS);
   });
 
   it('CP-011-17: validación de ausencia de rutinas en el plan', async () => {
@@ -427,7 +455,7 @@ describe('HU 11 - Crear plan de entrenamiento', () => {
     expect(repository.guardar).not.toHaveBeenCalled();
   });
 
-  it('CP-011-18: validación de cantidad insuficiente de rutinas (2 rutinas)', async () => {
+  it('CP-011-18: validación de cantidad insuficiente de rutinas', async () => {
     const erroresDto = await validarDto({
       ...datosDtoValidos(),
       rutinas: Array.from({ length: 2 }, () => ({ items: crearItemsDto() })),
@@ -440,7 +468,7 @@ describe('HU 11 - Crear plan de entrenamiento', () => {
     expect(repository.guardar).not.toHaveBeenCalled();
   });
 
-  it('CP-011-19: validación de cantidad superior a la permitida de rutinas (4 rutinas)', async () => {
+  it('CP-011-19: validación de cantidad superior a la permitida de rutinas', async () => {
     const dto = plainToInstance(CrearPlanEntrenamientoDto, {
       ...datosDtoValidos(),
       rutinas: Array.from({ length: 4 }, () => ({ items: crearItemsDto() })),
@@ -457,24 +485,36 @@ describe('HU 11 - Crear plan de entrenamiento', () => {
     expect(repository.guardar).not.toHaveBeenCalled();
   });
 
-  it('CP-011-20: período garantizado no inferior a cuatro semanas', async () => {
-    const response = await useCase.execute(crearCommand());
-    const diffDias =
-      (new Date(response.fechaFin).getTime() - new Date(response.fechaInicio).getTime()) /
-      MS_POR_DIA;
+  it('CP-011-20: visualización de la progresión semanal y las pausas asignadas', async () => {
+    const planRegistrado = crearPlanReconstituido({
+      id: 1,
+      alumnoId: 1,
+      estado: EstadoPlan.ACTIVO,
+      fechaInicio: new Date('2026-12-10T00:00:00Z'),
+    });
+    repository.buscarActivoPorAlumno.mockResolvedValue(planRegistrado);
+    sesionConsulta.obtenerPesoAnterior.mockResolvedValue(null);
 
-    expect(diffDias).not.toBeLessThan(DURACION_PLAN_EN_DIAS);
-    expect(diffDias).toBe(DURACION_PLAN_EN_DIAS);
+    const consultado = await obtenerPlanActivoUseCase.execute(new ObtenerPlanActivoQuery(1));
+
+    expect(consultado?.progresionSemanal).toEqual([
+      { semana: 1, series: 3, repeticiones: 12, rir: 3 },
+      { semana: 2, series: 3, repeticiones: 10, rir: 3 },
+      { semana: 3, series: 4, repeticiones: 8, rir: 3 },
+      { semana: 4, series: 3, repeticiones: 9, rir: 2 },
+    ]);
+    expect(consultado?.microPausa).toEqual(MICRO_PAUSA_PREDEFINIDA);
+    expect(consultado?.macroPausa).toEqual(MACRO_PAUSA_PREDEFINIDA);
   });
 
-  it('CP-011-21: período garantizado no superior a cuatro semanas', async () => {
-    const response = await useCase.execute(crearCommand());
-    const diffDias =
-      (new Date(response.fechaFin).getTime() - new Date(response.fechaInicio).getTime()) /
-      MS_POR_DIA;
+  it('CP-011-21: inclusión del bloque de estiramiento', async () => {
+    const response = await useCase.execute(crearCommand({ incluyeEstiramiento: true }));
 
-    expect(diffDias).not.toBeGreaterThan(DURACION_PLAN_EN_DIAS);
-    expect(diffDias).toBe(DURACION_PLAN_EN_DIAS);
+    expect(response.calentamiento).toBe(TEXTO_CALENTAMIENTO_PREDEFINIDO);
+    expect(response.estiramiento).toBe(TEXTO_ESTIRAMIENTO_PREDEFINIDO);
+    expect(response.cardio).toBeNull();
+    expect(ultimoPlanGuardado?.getCalentamiento()).toBe(TEXTO_CALENTAMIENTO_PREDEFINIDO);
+    expect(ultimoPlanGuardado?.getEstiramiento()).toBe(TEXTO_ESTIRAMIENTO_PREDEFINIDO);
   });
 
   it('CP-011-22: visualización de los datos del plan de entrenamiento registrado', async () => {
@@ -484,13 +524,13 @@ describe('HU 11 - Crear plan de entrenamiento', () => {
       nombre: 'Plan Hipertrofia',
       estado: EstadoPlan.ACTIVO,
       fechaInicio: new Date('2026-12-10T00:00:00Z'),
+      cardio: TEXTO_CARDIO_PREDEFINIDO,
+      estiramiento: null,
     });
     repository.buscarActivoPorAlumno.mockResolvedValue(planRegistrado);
     sesionConsulta.obtenerPesoAnterior.mockResolvedValue(null);
 
-    const consultado = await obtenerPlanActivoUseCase.execute(
-      new ObtenerPlanActivoQuery(1),
-    );
+    const consultado = await obtenerPlanActivoUseCase.execute(new ObtenerPlanActivoQuery(1));
 
     expect(consultado).not.toBeNull();
     expect(consultado).toEqual(
@@ -500,36 +540,39 @@ describe('HU 11 - Crear plan de entrenamiento', () => {
         estado: EstadoPlan.ACTIVO,
         fechaInicio: '2026-12-10T00:00:00.000Z',
         fechaFin: '2027-01-07T00:00:00.000Z',
+        calentamiento: TEXTO_CALENTAMIENTO_PREDEFINIDO,
+        cardio: TEXTO_CARDIO_PREDEFINIDO,
+        estiramiento: null,
       }),
     );
     expect(consultado?.rutinas).toHaveLength(3);
     expect(consultado?.rutinas[0].items[0].nombreEjercicio).toBe('Plancha');
   });
 
-  it('CP-011-23: progresión semanal siempre presente en el plan (tabla fija)', async () => {
-    // En la implementación actual no existe campo progresionSemanal en CrearPlanEntrenamientoDto;
-    // el sistema asigna automáticamente la progresión semanal predefinida.
+  it('CP-011-23: creación de un plan cuando el alumno no tiene un plan activo', async () => {
+    repository.buscarHistorialPorAlumno.mockResolvedValue([
+      crearPlanReconstituido({ id: 1, numeroPlan: 1, estado: EstadoPlan.INACTIVO }),
+      crearPlanReconstituido({ id: 2, numeroPlan: 2, estado: EstadoPlan.INACTIVO }),
+    ]);
+    repository.buscarActivoPorAlumno.mockResolvedValue(null);
+
     const response = await useCase.execute(crearCommand());
 
-    expect(response.progresionSemanal).toHaveLength(4);
+    expect(repository.guardar).toHaveBeenCalledTimes(1);
+    expect(response.estado).toBe(EstadoPlan.ACTIVO);
+    expect(response.numeroPlan).toBe(3);
+    expect(ultimoPlanGuardado?.getDomainEvents()[0]).toBeInstanceOf(PlanCreadoEvent);
   });
 
-  it('CP-011-24: validación de selección de micropausas y macropausas obligatorias', async () => {
-    const erroresSinPausas = await validarDto({
-      ...datosDtoValidos(),
-      microPausa: undefined,
-      macroPausa: undefined,
-    });
-    expect(erroresSinPausas).toEqual(expect.arrayContaining(['microPausa', 'macroPausa']));
+  it('CP-011-24: registro del plan sin cardio ni estiramiento', async () => {
+    const response = await useCase.execute(
+      crearCommand({ incluyeCardio: false, incluyeEstiramiento: false }),
+    );
 
-    await expect(
-      useCase.execute(crearCommand({ microPausa: { minutos: -1, segundos: 0 } })),
-    ).rejects.toThrow('Los minutos de la pausa deben ser un entero >= 0.');
-
-    await expect(
-      useCase.execute(crearCommand({ macroPausa: { minutos: 1, segundos: 60 } })),
-    ).rejects.toThrow('Los segundos de la pausa deben ser un entero entre 0 y 59.');
-
-    expect(repository.guardar).not.toHaveBeenCalled();
+    expect(response.calentamiento).toBe(TEXTO_CALENTAMIENTO_PREDEFINIDO);
+    expect(response.cardio).toBeNull();
+    expect(response.estiramiento).toBeNull();
+    expect(ultimoPlanGuardado?.getCardio()).toBeNull();
+    expect(ultimoPlanGuardado?.getEstiramiento()).toBeNull();
   });
 });

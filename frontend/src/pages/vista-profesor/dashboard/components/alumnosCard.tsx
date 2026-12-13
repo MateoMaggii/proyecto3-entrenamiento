@@ -51,7 +51,6 @@ export const StudentSummaryCard: React.FC<StudentSummaryCardProps> = ({ alumno, 
         </div>
       </div>
 
-      <AlumnoCardAcciones onEditar={() => onEditar(alumno.id)} />
     </article>
   )
 }
