@@ -10,6 +10,7 @@ import SinPlanActivo from "./components/SinPlanActivo";
 import "./ConsultarRutinas.css";
 import { usePlanes } from "../../../../context/PlanContext";
 import { useAuth } from "../../../../context/AuthContext";
+import { RUTAS_ALUMNO } from "../../constants/rutas";
 
 
 
@@ -46,11 +47,11 @@ export default function ConsultarRutinas() {
   // El plan cargado tiene que ser el mismo que pide la URL
   const planValido = planActivo && String(planActivo.id) === id ? planActivo : null;
 
-  const irAlInicio = () => navigate("/");
+const irAlInicio = () => navigate(RUTAS_ALUMNO.inicio);
 
-  const seleccionarRutina = (rutinaId: number) => {
-    navigate(`/planes/${planValido?.id}/rutinas/${rutinaId}`);
-  };
+const seleccionarRutina = (rutinaId: number) => {
+  navigate(RUTAS_ALUMNO.detalleRutina(planValido!.id, rutinaId));
+};
 
   return (
     <main className="ver-rutinas">
