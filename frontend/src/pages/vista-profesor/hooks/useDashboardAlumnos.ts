@@ -11,7 +11,8 @@ export function useDashboardAlumnos() {
   const [error, setError] = useState<string | null>(null)
   const [busqueda, setBusqueda] = useState('')
   const [filtro, setFiltro] = useState<FiltroEstado>('todos')
-
+  const [pagina, setPagina] = useState(1)
+  
   const cargar = async () => {
     try {
       setCargando(true)
@@ -44,5 +45,25 @@ export function useDashboardAlumnos() {
     })
   }, [alumnos, busqueda, filtro])
 
-  return { alumnosFiltrados, conteos, busqueda, setBusqueda, filtro, setFiltro, cargando, error, recargar: cargar }
+  const totalPaginas = Math.ceil(alumnosFiltrados.length / POR_PAGINA)
+  const alumnosPagina = alumnosFiltrados.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA)
+
+  // Al buscar o cambiar de filtro se vuelve a la primera página
+  const buscar = (texto: string) => {
+    setBusqueda(texto)
+    setPagina(1)
+  }
+
+  const cambiarFiltro = (nuevo: FiltroEstado) => {
+    setFiltro(nuevo)
+    setPagina(1)
+  }
+
+  return {
+    alumnosFiltrados: alumnosPagina,
+    conteos, busqueda, setBusqueda: buscar, filtro, setFiltro: cambiarFiltro,
+    pagina, totalPaginas, setPagina,
+    cargando, error, recargar: cargar,
+  }
 }
+const POR_PAGINA = 4

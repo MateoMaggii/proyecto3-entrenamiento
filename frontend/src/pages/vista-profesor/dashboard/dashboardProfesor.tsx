@@ -9,12 +9,14 @@ interface DashboardProfesorProps {
   onNavigateToRegister: () => void
   onNavigateToCrearPlan: () => void
   onNavigateToConsulta: () => void
+  onNavigateToModificar: (alumnoId: string) => void
 }
 
 export const DashboardProfesorPage: React.FC<DashboardProfesorProps> = ({
   onNavigateToRegister,
   onNavigateToCrearPlan,
   onNavigateToConsulta,
+  onNavigateToModificar
 }) => {
   const dash = useDashboardAlumnos()
 
@@ -41,7 +43,10 @@ export const DashboardProfesorPage: React.FC<DashboardProfesorProps> = ({
         onBuscar={dash.setBusqueda}
         onCambiarFiltro={dash.setFiltro}
         onReintentar={dash.recargar}
-        onEditar={(id) => console.log('Editar alumno:', id)} // TODO: navegar a modificar alumno
+        onEditar={onNavigateToModificar} // TODO: navegar a modificar alumno
+        pagina={dash.pagina}
+        totalPaginas={dash.totalPaginas}
+        onCambiarPagina={dash.setPagina}
       />
     </div>
   )

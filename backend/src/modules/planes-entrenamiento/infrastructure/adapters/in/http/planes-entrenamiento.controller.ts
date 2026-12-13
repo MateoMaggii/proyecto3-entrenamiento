@@ -8,11 +8,14 @@ import { InactivarPlanEntrenamientoCommand } from '../../../../application/use-c
 import { ObtenerPlanActivoQuery } from '../../../../application/use-cases/obtener-plan-activo/obtener-plan-activo.query';
 import { CrearPlanEntrenamientoDto } from './dtos/crear-plan-entrenamiento.dto';
 import { PlanResponse } from '../../../../../planes-entrenamiento/application/responses/plan-entrenamiento.response';
-import { ObtenerAlumnosConPlanQuery } from 'src/modules/planes-entrenamiento/application/use-cases/obtener-alumnos-con-plan/obtener-alumnos-con-plan.query';
-import { ObtenerAlumnosConPlanUseCase } from 'src/modules/planes-entrenamiento/application/use-cases/obtener-alumnos-con-plan/obtener-alumnos-con-plan.use-case';
+import { ObtenerAlumnosConPlanQuery } from '../../../../../planes-entrenamiento/application/use-cases/obtener-alumnos-con-plan/obtener-alumnos-con-plan.query';
+import { ObtenerAlumnosConPlanUseCase } from '../../../../../planes-entrenamiento/application/use-cases/obtener-alumnos-con-plan/obtener-alumnos-con-plan.use-case';
 import { ObtenerPlanesInactivosUseCase } from '../../../../application/use-cases/obtener-planes-inactivos/obtener-planes-inactivos.use-case';
 import { ObtenerPlanesInactivosQuery } from '../../../../application/use-cases/obtener-planes-inactivos/obtener-planes-inactivos.query';
-import { obtenerPlanesActivosUseCase } from 'src/modules/planes-entrenamiento/application/use-cases/obtener-planes-activos/obtener-planes-activos.use-case';
+import { obtenerPlanesActivosUseCase } from '../../../../../planes-entrenamiento/application/use-cases/obtener-planes-activos/obtener-planes-activos.use-case';
+import { ListarTodosPlanesUseCase } from '../../../../../planes-entrenamiento/application/use-cases/listar-todos-planes/listar-todos-planes.use-case';
+import { ListarTodosPlanesQuery } from '../../../../../planes-entrenamiento/application/use-cases/listar-todos-planes/listar-todos-planes.query';
+import { ObtenerPlanPorIdUseCase } from '../../../../../planes-entrenamiento/application/use-cases/obtener-plan-por-id/obtener-plan-por-id.use-case';
 
 @Controller('planes-entrenamiento')
 export class PlanesController {
@@ -25,6 +28,8 @@ export class PlanesController {
     private readonly finder: PlanEntrenamientoFinder,
     private readonly obtenerPlanesInactivosUseCase: ObtenerPlanesInactivosUseCase,
     private readonly obtenerPlanesActivosUseCase: obtenerPlanesActivosUseCase,
+    private readonly obtenerPorIdUseCase: ObtenerPlanPorIdUseCase,
+    private readonly listarTodosUseCase: ListarTodosPlanesUseCase
   ){}
 
   @Post()
@@ -51,6 +56,11 @@ export class PlanesController {
     return this.crearUseCase.execute(command);
   }
 
+  @Get()
+  async findAll(): Promise<PlanResponse[]> {
+    return this.listarTodosUseCase.execute(new ListarTodosPlanesQuery());
+  }
+
   @Get('inactivos')
   async findInactivos(): Promise<PlanResponse[]> {
     return this.obtenerPlanesInactivosUseCase.execute(new ObtenerPlanesInactivosQuery());
@@ -64,6 +74,11 @@ export class PlanesController {
   @Get('alumnos')
   async getAlumnosConEstado() {
     return this.obtenerAlumnosConPlanUseCase.execute(new ObtenerAlumnosConPlanQuery());
+  }
+
+  @Get(':id')
+  async findById(@Param('id', ParseIntPipe) id: number) {
+    return this.obtenerPorIdUseCase.execute(id);
   }
 
   @Get('alumno/:alumnoId/activo')

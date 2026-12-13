@@ -1,37 +1,35 @@
+import { ApiService } from '../../../../api/ApiService'
 import type { AlumnoData } from '../components/alumnosCard'
+
+interface AlumnoConPlan {
+  id: number
+  nombreCompleto: string
+  dni: string
+  objetivo: string
+  tienePlanActivo: boolean
+  numeroPlan: number | null
+  fechaVencimiento: string | null
+}
+
+// "GANANCIA_MUSCULAR" -> "Ganancia muscular"
+const formatearObjetivo = (texto: string) =>
+  texto.charAt(0) + texto.slice(1).toLowerCase().replaceAll('_', ' ')
 
 export const dashboardApi = {
   getAlumnos: async (): Promise<AlumnoData[]> => {
-    // Simulación de llamada al endpoint NestJS GET /alumnos
-    return [
-      {
-        id: '1',
-        nombre: 'Mateo',
-        apellido: 'Zandrino',
-        dni: '40123456',
-        objetivo: 'Mejorar composición corporal',
-        planActivo: true,
-        nombrePlan: 'Plan N° 1',
-        fechaFinPlan: '07/11/2026',
-      },
-      {
-        id: '2',
-        nombre: 'Lucía',
-        apellido: 'Fernández',
-        dni: '38987654',
-        objetivo: 'Aumento de fuerza',
-        planActivo: false,
-      },
-      {
-        id: '3',
-        nombre: 'Tomas',
-        apellido: 'Mura',
-        dni: '41223344',
-        objetivo: 'Mejora de condición física',
-        planActivo: true,
-        nombrePlan: 'Plan N° 3',
-        fechaFinPlan: '15/11/2026',
-      },
-    ]
+    const datos: AlumnoConPlan[] = await ApiService.get('/planes-entrenamiento/alumnos')
+
+    return datos.map((a) => ({
+      id: String(a.id),
+      nombre: a.nombreCompleto,
+      apellido: '',
+      dni: a.dni,
+      objetivo: formatearObjetivo(a.objetivo),
+      planActivo: a.tienePlanActivo,
+      nombrePlan: a.numeroPlan ? `Plan N° ${a.numeroPlan}` : undefined,
+      fechaFinPlan: a.fechaVencimiento
+        ? new Date(a.fechaVencimiento).toLocaleDateString('es-AR', { timeZone: 'UTC' })
+        : undefined,
+    }))
   },
 }

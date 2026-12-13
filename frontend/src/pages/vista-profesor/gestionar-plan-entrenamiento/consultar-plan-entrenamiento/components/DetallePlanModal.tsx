@@ -3,17 +3,24 @@ import { Modal } from '../../../../../components/Modal/Modal';
 import { Badge } from '../../../../../components/Badge/Badge';
 import { DatoDetalle } from './DatoDetalle';
 import { TarjetaRutina } from './TarjetaRutina';
+import { ResultadoConsulta } from '../../../consulta-comun/ResultadoConsulta';
 import './detalle-plan.css';
 
 interface Props {
   plan: Plan;
+  cargando: boolean;
+  error: string | null;
+  onReintentar: () => void;
   onClose: () => void;
 }
 
-export const DetallePlanModal = ({ plan, onClose }: Props) => {
+export const DetallePlanModal = ({ plan, cargando, error, onReintentar, onClose }: Props) => {
   if (!plan) return null;
-  
-  return(
+
+  // NUEVO: series y repeticiones de la semana actual
+  const progresion = plan.progresionSemanal?.find((p) => p.semana === plan.semanaActual);
+
+  return (
     <Modal abierto onCerrar={onClose} titulo={`Detalle del Plan #${plan.numeroPlan}`}>
       <div className="detalle-plan">
         <div className="detalle-plan__grid">
@@ -25,16 +32,30 @@ export const DetallePlanModal = ({ plan, onClose }: Props) => {
         </div>
 
         {/* Listado de Rutinas */}
-        <div className="detalle-plan__lista-rutinas">
-          {plan.rutinas && plan.rutinas.length > 0 ? (
-            plan.rutinas.map((rutina) => (
-              <TarjetaRutina key={rutina.id} rutina={rutina} />
-            ))
-          ) : (
-            <p style={{ color: '#888', fontStyle: 'italic' }}>Este plan no tiene rutinas cargadas.</p>
-          )}
-        </div>
-
+                {/* Listado de Rutinas */}
+        <ResultadoConsulta
+          cargando={cargando}
+          error={error}
+          vacio={!plan.rutinas?.length}
+          tituloVacio="Este plan no tiene rutinas cargadas."
+          onReintentar={onReintentar}
+        >
+          <div className="detalle-plan__lista-rutinas">
+            {plan.rutinas?.map((rutina) => (
+              <TarjetaRutina
+                key={rutina.id}
+                rutina={{
+                  ...rutina,
+                  items: rutina.items.map((item) => ({
+                    ...item,
+                    series: progresion?.series ?? null,
+                    repeticiones: progresion?.repeticiones ?? null,
+                  })),
+                }}
+              />
+            ))}
+          </div>
+        </ResultadoConsulta>
       </div>
     </Modal>
   );

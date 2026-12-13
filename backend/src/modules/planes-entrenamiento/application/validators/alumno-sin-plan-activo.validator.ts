@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ALUMNO_CONSULTA_PORT, type AlumnoConsultaPort } from '../ports/alumno-consulta.ports';
 import { PLAN_ENTRENAMIENTO_REPOSITORY, type PlanEntrenamientoRepository } from '../../domain/repositories/plan-entrenamiento.repository';
 import { ValidacionDeNegocioException } from '../../../../shared/domain/exceptions/validacion-de-negocio.exception';
+import { AlumnoYaTienePlanActivoException } from '../../domain/exceptions/alumno-ya-tiene-plan-activo.exception';
 
 @Injectable()
 export class AlumnoSinPlanActivoValidator {
@@ -20,7 +21,7 @@ export class AlumnoSinPlanActivoValidator {
 
     const planActivo = await this.planRepository.buscarActivoPorAlumno(alumnoId);
     if (planActivo) {
-      throw new ValidacionDeNegocioException(`El alumno ${alumnoId} ya tiene un plan activo.`);
+      throw new AlumnoYaTienePlanActivoException(alumnoId);
     }
   }
 }

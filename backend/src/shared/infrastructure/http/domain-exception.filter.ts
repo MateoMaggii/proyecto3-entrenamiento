@@ -9,7 +9,7 @@ export class DomainExceptionFilter implements ExceptionFilter {
     const response = ctx.getResponse<Response>();
 
     let status = HttpStatus.BAD_REQUEST;
-    if (exception.name.includes('YaExiste') || exception.name.includes('Duplicad')) {
+    if (exception.name.includes('YaExiste') || exception.name.includes('Duplicado')) {
       status = HttpStatus.CONFLICT;
     } else if (exception.name.includes('NoEncontrado')) {
       status = HttpStatus.NOT_FOUND;

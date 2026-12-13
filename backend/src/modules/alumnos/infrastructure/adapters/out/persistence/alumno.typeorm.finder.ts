@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, Brackets } from 'typeorm';
 import { AlumnoFinder } from '../../../../application/finders/alumno.finder';
 import { AlumnoParaAuthResponse, AlumnoResponse } from '../../../../application/responses/alumno.response';
 import { AlumnoOrmEntity } from './orm-entities/alumno.orm-entity';
 import { ObjetivoAlumno } from '../../../../domain/enums/objetivo-alumno.enum';
+import { ListarAlumnosQueryDto } from '../../../../infrastructure/adapters/in/http/dtos/listar-alumnos-query.dto';
+import { LIMITE_POR_DEFECTO } from '../../../../../../shared/application/helpers/Paginacion.constats';
 
 @Injectable()
 export class AlumnoTypeOrmFinder implements AlumnoFinder {
@@ -72,5 +74,29 @@ export class AlumnoTypeOrmFinder implements AlumnoFinder {
       .getMany();
 
     return orms.map(orm => this.mapearResponse(orm));
+  }
+  async consultar({ termino, estado, pagina = 1, limite = LIMITE_POR_DEFECTO }: ListarAlumnosQueryDto) {
+    const qb = this.ormRepo.createQueryBuilder('alumno');
+
+    if (estado) qb.andWhere('alumno.activo = :activo', { activo: estado === 'ACTIVO' });
+
+    if (termino?.trim()) {
+      qb.andWhere(
+        new Brackets((w) =>
+          w.where("LOWER(CONCAT(alumno.nombre, ' ', alumno.apellido)) LIKE LOWER(:t)")
+            .orWhere('alumno.dni LIKE :t'),
+        ),
+        { t: `%${termino.trim()}%` },
+      );
+    }
+
+    const [orms, total] = await qb
+      .orderBy('alumno.apellido', 'ASC')
+      .addOrderBy('alumno.nombre', 'ASC')
+      .skip((pagina - 1) * limite)
+      .take(limite)
+      .getManyAndCount();
+
+    return { datos: orms.map((o) => this.mapearResponse(o)), totalPaginas: Math.ceil(total / limite) };
   }
 }
