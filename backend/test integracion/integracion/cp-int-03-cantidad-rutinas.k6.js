@@ -134,9 +134,8 @@ export default function (data) {
       { items: construirItemsRutina(data.coreIds, data.fuerzaIds) },
       { items: construirItemsRutina(data.coreIds, data.fuerzaIds) },
     ],
-    calentamiento: 'Movilidad articular 10 min',
-    estiramiento: 'Elongación general 10 min',
-    cardio: 'Cinta 15 min',
+    incluyeCardio: true,
+    incluyeEstiramiento: true,
   };
 
   const resCrear = http.post(`${BASE_URL}/planes-entrenamiento`, JSON.stringify(payload), {

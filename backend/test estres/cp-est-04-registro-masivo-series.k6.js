@@ -170,9 +170,8 @@ export function setup() {
           { items: construirItemsRutina(coreIds, fuerzaIds) },
           { items: construirItemsRutina(coreIds, fuerzaIds) },
         ],
-        calentamiento: 'Movilidad 10 min',
-        estiramiento: 'Elongación 10 min',
-        cardio: 'Cinta 10 min',
+        incluyeCardio: true,
+        incluyeEstiramiento: true,
       }),
       params: { headers: JSON_HEADERS },
     }));

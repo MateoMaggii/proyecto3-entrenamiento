@@ -13,6 +13,8 @@ import { SesionFinder } from '../application/finders/sesion.finder';
 import { PlanConsultaPort, PlanParaSesion } from '../application/ports/plan-consulta.port';
 import { RecordPesoResponse } from '../application/responses/record-peso.response';
 import { HistorialPesoResponse } from '../application/responses/sesion-historial-peso.response';
+import { HistorialSesionesPlanResponse } from '../application/responses/historial-sesiones-plan.response';
+import { PesoPrevioResponse } from '../application/responses/peso-previo.response';
 import { ValidarPuedeIniciarSesionValidator } from '../application/validators/validar-puede-iniciar-sesion.validator';
 import { IniciarSesionUseCase } from '../application/use-cases/iniciar-sesion/iniciar-sesion.use-case';
 import { IniciarSesionCommand } from '../application/use-cases/iniciar-sesion/iniciar-sesion.command';
@@ -146,6 +148,21 @@ class InMemorySesionFinder implements SesionFinder {
 
   async contarSesionesPorRutina(): Promise<Record<number, number>> {
     return {};
+  }
+
+  async buscarHistorialDeAlumnoPorPlan(
+    _alumnoId: number,
+    planId: number,
+  ): Promise<HistorialSesionesPlanResponse> {
+    return new HistorialSesionesPlanResponse(String(planId), 0, 0, []);
+  }
+
+  async buscarUltimoRegistroEjercicio(
+    alumnoId: number,
+    ejercicioId: number,
+  ): Promise<PesoPrevioResponse> {
+    const peso = await this.buscarUltimoPeso(alumnoId, ejercicioId);
+    return { ejercicioId: String(ejercicioId), peso, repeticiones: null };
   }
 }
 

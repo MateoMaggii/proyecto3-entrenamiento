@@ -67,9 +67,8 @@ function construirPlanPayload(alumnoId, nombre, coreIds, fuerzaIds) {
       { items: construirItemsRutina(coreIds, fuerzaIds) },
       { items: construirItemsRutina(coreIds, fuerzaIds) },
     ],
-    calentamiento: 'Movilidad articular 10 min',
-    estiramiento: 'Elongación general 10 min',
-    cardio: 'Cinta 15 min',
+    incluyeCardio: true,
+    incluyeEstiramiento: true,
   };
 }
 
