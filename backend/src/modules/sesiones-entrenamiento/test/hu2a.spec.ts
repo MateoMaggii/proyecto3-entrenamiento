@@ -160,6 +160,8 @@ function construirPlanFake(): PlanParaSesion {
     estado: 'ACTIVO',
     semanaActual: 1,
     progresion: [{ semana: 1, series: 3, repeticiones: 12, rir: 3 }],
+    cardio: "10' caminata",
+    estiramiento: "Elongación de los grupos musculares durante 10'' cada uno desde abajo hacia arriba.",
     rutinas: [
       {
         id: 21,

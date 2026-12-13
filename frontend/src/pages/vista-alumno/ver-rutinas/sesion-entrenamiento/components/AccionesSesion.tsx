@@ -12,8 +12,16 @@ const TEXTO_GUARDADO: Record<EstadoGuardado, string> = {
   error: "No se pudo guardar el último cambio. Intentá de nuevo.",
 };
 
+// Arma la aclaración solo con los bloques opcionales que tiene la rutina
+const textoOpcionales = (opcionales: string[]) => {
+  if (opcionales.length === 0) return "";
+  if (opcionales.length === 1) return ` ${opcionales[0]} es opcional.`;
+  return ` ${opcionales.join(" y ")} son opcionales.`;
+};
+
 interface AccionesSesionProps {
   pendientes: string[];
+  opcionales: string[];
   finalizando: boolean;
   estadoGuardado: EstadoGuardado;
   onFinalizar: () => void;
@@ -23,6 +31,7 @@ interface AccionesSesionProps {
 
 export default function AccionesSesion({
   pendientes,
+  opcionales,
   finalizando,
   estadoGuardado,
   onFinalizar,
@@ -38,7 +47,7 @@ export default function AccionesSesion({
         <BusinessRuleAlert
           variante="informacion"
           titulo="Para finalizar falta completar"
-          mensaje={`${pendientes.join(", ")}. Cardio y Estiramiento son opcionales.`}
+          mensaje={`${pendientes.join(", ")}.${textoOpcionales(opcionales)}`}
         />
       )}
 

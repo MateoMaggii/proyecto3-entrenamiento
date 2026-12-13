@@ -24,6 +24,6 @@ export class SesionResponse {
     public readonly ejercicios: EjercicioSesionResponse[],
     public readonly bloqueCalentamientoCompletado: boolean,
     public readonly bloqueCardioCompletado: boolean | null,
-    public readonly bloqueEstiramientoCompletado: boolean,
+    public readonly bloqueEstiramientoCompletado: boolean | null,
   ) {}
 }

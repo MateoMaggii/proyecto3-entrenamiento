@@ -36,8 +36,8 @@ export class SesionOrmEntity {
   @Column('boolean', { name: 'bloque_cardio_completado', nullable: true }) 
   bloqueCardioCompletado!: boolean | null;
 
-  @Column('boolean', { name: 'bloque_estiramiento_completado', default: false }) 
-  bloqueEstiramientoCompletado!: boolean;
+  @Column('boolean', { name: 'bloque_estiramiento_completado', nullable: true })
+  bloqueEstiramientoCompletado!: boolean | null;
 
   @OneToMany(() => EjercicioSesionOrmEntity, (e) => e.sesion, { cascade: true })
   ejercicios!: EjercicioSesionOrmEntity[];
