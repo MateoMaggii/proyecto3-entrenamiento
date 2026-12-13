@@ -26,3 +26,12 @@
   font-size: 0.92rem;
   font-weight: 600;
 }
+
+.nav-tab-btn--salir {
+  margin-left: auto;
+}
+
+.nav-tab-btn--salir:hover {
+  border-color: var(--wine-red-border);
+  color: #ff6b6b;
+}

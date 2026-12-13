@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react'
 import type { Exercise } from '../../../types/exercise'
 import type { TabId } from '../types'
+import { useCerrarSesion } from '../../../hooks/useCerrarSesion'
 import { EditIcon, PlusIcon, SearchIcon } from '../../../components/Icons'
 import { UserEditIcon, UserPlusIcon } from '../gestionar-alumno/components-comunes/Icons'
 import MarcaTejoGym from './MarcaTejoGym'
 import NavTabBtn from './NavTabBtn'
+import BotonCerrarSesion from '../../../components/BotonCerrarSesion/BotonCerrarSesion'
+
 
 interface Props {
   tabActiva: TabId
@@ -30,6 +33,8 @@ const TABS: TabConfig[] = [
 ]
 
 export default function HeaderProfesor({ tabActiva, ejercicioEnEdicion, onSeleccionar }: Props) {
+  const cerrarSesion = useCerrarSesion()
+
   return (
     <header className="app-header">
       <div className="header-content">
@@ -52,6 +57,8 @@ export default function HeaderProfesor({ tabActiva, ejercicioEnEdicion, onSelecc
               <EditIcon size={16} /> Editar ({ejercicioEnEdicion.nombre.slice(0, 15)}...)
             </NavTabBtn>
           )}
+
+          <BotonCerrarSesion onClick={cerrarSesion} />
         </nav>
       </div>
     </header>
