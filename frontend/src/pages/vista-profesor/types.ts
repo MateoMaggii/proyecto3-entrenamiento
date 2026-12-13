@@ -1,0 +1,10 @@
+export type TabId =
+  | 'dashboard'
+  | 'consulta'
+  | 'registro'
+  | 'edicion'
+  | 'crear-plan'
+  | 'consultar-plan'
+  | 'crear-alumno'
+  | 'modificar-alumno'
+  | 'consultar-alumnos'
