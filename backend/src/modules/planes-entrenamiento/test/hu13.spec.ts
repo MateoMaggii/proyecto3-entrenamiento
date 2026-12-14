@@ -111,9 +111,8 @@ function crearComandoPlan(
       new CrearRutinaCommand(rutina2Items),
       new CrearRutinaCommand(rutina3Items),
     ],
-    'Movilidad articular 10 min',
-    'Elongación general 10 min',
-    'Bicicleta 15 min',
+    true,
+    true,
   );
 }
 

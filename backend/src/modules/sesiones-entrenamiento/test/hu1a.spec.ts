@@ -13,6 +13,8 @@ import { SesionFinder } from '../application/finders/sesion.finder';
 import { PlanConsultaPort, PlanParaSesion } from '../application/ports/plan-consulta.port';
 import { RecordPesoResponse } from '../application/responses/record-peso.response';
 import { HistorialPesoResponse } from '../application/responses/sesion-historial-peso.response';
+import { HistorialSesionesPlanResponse } from '../application/responses/historial-sesiones-plan.response';
+import { PesoPrevioResponse } from '../application/responses/peso-previo.response';
 import { ValidarPuedeIniciarSesionValidator } from '../application/validators/validar-puede-iniciar-sesion.validator';
 import { IniciarSesionUseCase } from '../application/use-cases/iniciar-sesion/iniciar-sesion.use-case';
 import { IniciarSesionCommand } from '../application/use-cases/iniciar-sesion/iniciar-sesion.command';
@@ -146,6 +148,21 @@ class InMemorySesionFinder implements SesionFinder {
 
   async contarSesionesPorRutina(): Promise<Record<number, number>> {
     return {};
+  }
+
+  async buscarHistorialDeAlumnoPorPlan(
+    _alumnoId: number,
+    planId: number,
+  ): Promise<HistorialSesionesPlanResponse> {
+    return new HistorialSesionesPlanResponse(String(planId), 0, 0, []);
+  }
+
+  async buscarUltimoRegistroEjercicio(
+    alumnoId: number,
+    ejercicioId: number,
+  ): Promise<PesoPrevioResponse> {
+    const peso = await this.buscarUltimoPeso(alumnoId, ejercicioId);
+    return { ejercicioId: String(ejercicioId), peso, repeticiones: null };
   }
 }
 
@@ -378,25 +395,47 @@ describe('HU 1A - Iniciar una Sesión de Entrenamiento', () => {
       ),
     ).rejects.toBeInstanceOf(ValidacionDeNegocioException);
 
-    // CA-1A.6: debe aceptar valores >= 0 (incluido 0) y decimales en peso al validar la entrada DTO
+    // CA-1A.6: peso >= 0 (acepta 0 y decimales), repeticiones >= 1 en DTO (mientras el VO permite >= 0)
     expect(Peso.crear(0).getValor()).toBe(0);
     expect(Repeticiones.crear(0).getValor()).toBe(0);
 
-    const dtoConCero = plainToInstance(SerieRegistradaDto, {
+    const dtoValidoConPesoCeroYMinReps = plainToInstance(SerieRegistradaDto, {
       numeroSerie: 1,
       peso: 0,
-      repeticiones: 0,
+      repeticiones: 1,
     });
-    const erroresCero = await validate(dtoConCero);
-    expect(erroresCero).toHaveLength(0);
+    expect(await validate(dtoValidoConPesoCeroYMinReps)).toHaveLength(0);
 
     const dtoConDecimal = plainToInstance(SerieRegistradaDto, {
       numeroSerie: 1,
       peso: 62.5,
       repeticiones: 10,
     });
-    const erroresDecimal = await validate(dtoConDecimal);
-    expect(erroresDecimal).toHaveLength(0);
+    expect(await validate(dtoConDecimal)).toHaveLength(0);
+
+    const dtoRepsCero = plainToInstance(SerieRegistradaDto, {
+      numeroSerie: 1,
+      peso: 50,
+      repeticiones: 0,
+    });
+    const erroresRepsCero = await validate(dtoRepsCero);
+    expect(erroresRepsCero.some((e) => e.property === 'repeticiones')).toBe(true);
+
+    const dtoInvalidoPeso = plainToInstance(SerieRegistradaDto, {
+      numeroSerie: 1,
+      peso: -5,
+      repeticiones: 10,
+    });
+    expect((await validate(dtoInvalidoPeso)).some((e) => e.property === 'peso')).toBe(true);
+
+    const dtoNoNumerico = plainToInstance(SerieRegistradaDto, {
+      numeroSerie: 1,
+      peso: 'abc',
+      repeticiones: 'xyz',
+    });
+    const erroresNoNumericos = await validate(dtoNoNumerico);
+    expect(erroresNoNumericos.some((e) => e.property === 'peso')).toBe(true);
+    expect(erroresNoNumericos.some((e) => e.property === 'repeticiones')).toBe(true);
   });
 
   it('CP-1A-07 (CA-1A.5, PU-1A.5): permite completar calentamiento y estiramiento sin exigir peso ni repeticiones', async () => {

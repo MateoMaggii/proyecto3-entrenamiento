@@ -67,7 +67,9 @@ export default function VistaProfesor() {
         />
       )}
 
-      {nav.tabActiva === 'crear-alumno' && <CrearAlumnoPage />}
+      {nav.tabActiva === 'crear-alumno' && (
+        <CrearAlumnoPage onCancelar={() => nav.irA('dashboard')} />
+      )}
       {nav.tabActiva === 'modificar-alumno' && (
         <ModificarAlumnoPage alumnoIdInicial={nav.alumnoAEditarId} />
       )}
