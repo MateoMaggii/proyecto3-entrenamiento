@@ -14,6 +14,7 @@ import SeccionEjercicios from "./components/SeccionEjercicios";
 import SeccionCardio from "./components/SeccionCardio";
 import SeccionEstiramiento from "./components/SeccionEstiramiento";
 import "./DetalleRutina.css";
+import { RUTAS_ALUMNO } from "../../constants/rutas";
 
 const formatearPausa = (p: { minutos: number; segundos: number }) =>
   p.segundos === 0 ? `${p.minutos}'` : `${p.minutos}' ${p.segundos}''`;
@@ -28,9 +29,9 @@ export default function DetalleRutina() {
     if (usuario && !planActivo) cargarPlanActivo(usuario.id);
   }, []);
 
-  const volver = () => navigate(`/planes/${id}/rutinas`);
-  const iniciarEntrenamiento = () =>
-    navigate(`/planes/${id}/rutinas/${rutinaId}/sesion`);
+  const volver = () => navigate(RUTAS_ALUMNO.rutinas(id!));
+const iniciarEntrenamiento = () =>
+  navigate(RUTAS_ALUMNO.sesion(id!, rutinaId!));
 
   if (cargando)
     return <MensajeEstado tipo="cargando" mensaje="Cargando rutina..." />;

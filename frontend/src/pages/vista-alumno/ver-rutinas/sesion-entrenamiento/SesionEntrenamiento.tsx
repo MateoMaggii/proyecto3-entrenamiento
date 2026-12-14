@@ -8,6 +8,7 @@ import "./SesionEntrenamiento.css";
 import { BusinessRuleAlert } from "../../../../components/BusinessRuleAlert/businessRuleAlert";
 import { Button } from "../../../../components/Button/Button";
 import { useAuth } from "../../../../context/AuthContext";
+import { RUTAS_ALUMNO } from "../../constants/rutas";
 
 
 
@@ -19,11 +20,11 @@ export default function SesionEntrenamiento() {
   const { cargando, datos, error, mensajeError, rutinaEnCurso, reintentar } =
     useCargaSesion(idRutina, usuario!.id);
 
-  const irADetalle = () => navigate(`/planes/${planId || 1}/rutinas/${idRutina}`);
-  const irARutinas = () => navigate(`/planes/${planId || 1}/rutinas`);
-  const continuarSesionEnCurso = () =>
-    navigate(`/planes/${planId || 1}/rutinas/${rutinaEnCurso}/sesion`);
-
+const irADetalle = () =>
+  navigate(RUTAS_ALUMNO.detalleRutina(planId || 1, idRutina!));
+const irARutinas = () => navigate(RUTAS_ALUMNO.rutinas(planId || 1));
+const continuarSesionEnCurso = () =>
+  navigate(RUTAS_ALUMNO.sesion(planId || 1, rutinaEnCurso!));
   if (datos) {
     return (
       <SesionEnCurso

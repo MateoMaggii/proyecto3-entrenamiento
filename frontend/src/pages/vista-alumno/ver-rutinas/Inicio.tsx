@@ -7,6 +7,7 @@ import { ErrorMessage } from "../../../components/ErrorMessage/ErrorMessage";
 import { LoadingSpinner } from "../../../components/LoadingSpinner/LoadingSpinner";
 import { usePlanes } from "../../../context/PlanContext";
 import { useAuth } from "../../../context/AuthContext";
+import { RUTAS_ALUMNO } from "../constants/rutas";
 
 interface InicioProps {
   nombre?: string;
@@ -74,22 +75,23 @@ export default function InicioAlumno({ nombre = "Mateo" }: InicioProps) {
           </div> 
 
           <button
-            type="button"
-            className="inicio__boton"
-            onClick={() => navigate(`/planes/${planActivo.id}/rutinas`)}
-          >
-            Ver rutinas
-            <ArrowRightIcon size={20} />
-          </button>
+              type="button"
+              className="inicio__boton"
+              onClick={() => navigate(RUTAS_ALUMNO.rutinas(planActivo.id))}
+            >
+              Ver rutinas
+              <ArrowRightIcon size={20} />
+            </button>
 
-          <button
-            type="button"
-            className="inicio__boton inicio__boton--historial"
-            onClick={() => navigate(`/planes/${planActivo.id}/historial`)}
-          >
-            Ver historial
-            <HistoryIcon size={20} />
-          </button>
+
+            <button
+              type="button"
+              className="inicio__boton inicio__boton--historial"
+              onClick={() => navigate(RUTAS_ALUMNO.historialPlan(planActivo.id))}
+            >
+              Ver historial
+              <HistoryIcon size={20} />
+            </button>
         </section>
       </div>
     </main>
