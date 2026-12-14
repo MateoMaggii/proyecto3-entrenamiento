@@ -167,12 +167,12 @@ export default function (data) {
   });
 
   const resActivo = http.get(`${BASE_URL}/planes-entrenamiento/alumno/${data.alumnoId}/activo`);
+  const bodyActivo = parseJson(resActivo, 'GET plan activo');
   check(resActivo, {
-    'CP-INT-03: GET /planes-entrenamiento/alumno/:id/activo responde 200': (r) => r.status === 200,
-    'CP-INT-03: el alumno sigue sin plan activo en BD': (r) => {
-      const texto = (r.body || '').trim();
-      return texto === '' || texto === 'null';
-    },
+    'CP-INT-03: GET /planes-entrenamiento/alumno/:id/activo responde 404 (sin plan vigente)': (r) =>
+      r.status === 404,
+    'CP-INT-03: el alumno sigue sin plan activo en BD': () =>
+      /no tiene un plan vigente/i.test(String(bodyActivo?.message || '')),
   });
 }
 
