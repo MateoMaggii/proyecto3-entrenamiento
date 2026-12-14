@@ -8,7 +8,11 @@ import { FormularioCrearAlumno } from './components/FormularioCrearAlumno';
 import { ListaAlumnosRecientes } from './components/ListaAlumnosRecientes';
 import '../components-comunes/gestionar-alumno.css';
 
-export const CrearAlumnoPage: React.FC = () => {
+interface CrearAlumnoPageProps {
+  onCancelar?: () => void;
+}
+
+export const CrearAlumnoPage: React.FC<CrearAlumnoPageProps> = ({ onCancelar }) => {
   const { crearAlumno } = useAlumnos();
   const { regla, manejar, limpiar } = useReglaDeNegocio();
   const [alumnosRecientes, setAlumnosRecientes] = useState<Alumno[]>([]);
@@ -61,6 +65,7 @@ export const CrearAlumnoPage: React.FC = () => {
   const handleCancelar = () => {
     setErrorEnvio(null);
     limpiar();
+    onCancelar?.();
   };
 
   const handleCambioCampo = () => {
